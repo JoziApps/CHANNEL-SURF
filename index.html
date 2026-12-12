@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Channel Surf – IPTV player</title>
+<meta name="description" content="Channel Surf is a Netflix-style IPTV and media player. Browse live TV channels by country and category, play streams, free movies, RSS feeds, and host watch parties. 30 themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#10222e; --panel:#173041; --line:#27465c; --ink:#eaf1f4; --dim:#8fa8b6;
+  --accent:#ff5c7c; --amber:#f4c152; --ok:#5fd3a5;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--body);display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:100%;overflow:hidden}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button,select,input,textarea{font:inherit;color:inherit}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
+.head{padding:16px 16px 10px}
+h1{font:800 26px/1 var(--display);margin:0 0 12px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button,.btn{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--dim)}
+.tabs button{flex:1}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn:hover{color:var(--ink);border-color:var(--dim)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0a10;font-weight:700}
+.btn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.count{padding:6px 16px;color:var(--dim);font-size:13px}
+#list{flex:1;overflow:auto;margin:0;padding:0 8px 16px;list-style:none}
+.ch{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer}
+.ch:hover{background:rgba(255,255,255,.06)}
+.ch[aria-current=true]{background:var(--bg);box-shadow:inset 3px 0 0 var(--accent)}
+.logo{width:44px;height:32px;border-radius:5px;background:#0b1820;display:grid;place-items:center;overflow:hidden;font:700 12px var(--display);color:var(--dim)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav{background:none;border:0;cursor:pointer;font-size:18px;color:var(--dim);padding:4px 6px;border-radius:6px}
+.fav[aria-pressed=true]{color:var(--amber)}
+.more{display:block;margin:8px auto}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+.stage{background:#000;aspect-ratio:16/9;max-height:68vh;width:100%;position:relative;flex:none}
+video{width:100%;height:100%;display:block;background:#000}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--dim);pointer-events:none}
+.msg b{display:block;font:700 20px var(--display);color:var(--ink);margin-bottom:6px}
+.info{padding:14px 20px 8px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.info h2{font:800 24px/1.1 var(--display);margin:0 0 4px}
+.meta{color:var(--dim)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12px;margin:6px 6px 0 0}
+.actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.status{font-size:13px;margin-right:6px}
+.status.ok{color:var(--ok)} .status.bad{color:var(--accent)}
+.srcs{padding:0 20px 8px;display:flex;gap:6px;flex-wrap:wrap}
+.srcs button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.srcs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.epg{padding:4px 20px 28px;max-width:720px}
+.epg h3{font:700 15px var(--display);margin:8px 0 6px;color:var(--dim)}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.now b{font:700 17px var(--display)}
+.bar{height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.next{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;margin-top:10px;font-size:14px}
+.next time{color:var(--dim);font-variant-numeric:tabular-nums}
+.desc{color:var(--dim);font-size:13px;margin-top:6px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(5,12,18,.7)}
+.dbody{padding:20px;overflow:auto;max-height:90vh}
+.dbody h2{font:800 22px var(--display);margin:0 0 4px}
+.dbody h3{font:700 16px var(--display);margin:22px 0 6px}
+.dbody p{margin:4px 0 10px;color:var(--dim);font-size:13px}
+.line{display:flex;gap:8px;margin:6px 0}
+.line .field{flex:1}
+.sw{display:flex;gap:10px;align-items:center;margin:8px 0}
+.res{list-style:none;margin:8px 0 0;padding:0}
+.res li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px}
+.res .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.res .d{color:var(--dim);font-size:12px}
+.note{font-size:12px;color:var(--amber);min-height:1em}
+@media (max-width:800px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  main{order:-1;overflow:visible}
+  .stage{max-height:38vh}
+  .info,.srcs,.epg{display:none}
+  main.has .info{display:flex;padding:8px 14px}
+  main.has .srcs{display:flex;padding:0 14px 6px}
+  main.has .info h2{font-size:17px}
+  main.has .meta,main.has #pills{display:none}
+  aside{border-right:0;border-top:1px solid var(--line)}
+  h1{display:none}
+  .head{padding-top:10px}
+}
+@media (prefers-reduced-motion:no-preference){.ch{transition:background .12s}}
+
+/* ---- shell, skins, motion ---- */
+:root{--r:8px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{grid-template-rows:56px minmax(0,1fr);animation:fade .6s ease}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+nav{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:0 14px;background:linear-gradient(var(--bg),transparent);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.logo2{font:800 24px var(--display);color:var(--accent);margin-right:auto;letter-spacing:-.02em;white-space:nowrap;padding-right:12px;text-decoration:none;cursor:pointer}
+nav .btn{border-color:transparent;white-space:nowrap}
+aside h1{display:none}
+.btn,.field,.ch,.now,.srcs button,dialog,.tabs button,.th{border-radius:var(--r)}
+.btn{transition:transform .15s,background .15s,color .15s}.btn:hover{transform:translateY(-1px)}
+.ch{transition:transform .18s,background .18s;animation:rise .35s ease backwards}.ch:hover{transform:translateX(4px)}
+.stage{border-radius:var(--r);transition:box-shadow .4s}
+dialog[open]{animation:pop .25s ease}
+details{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+.dbody ol{padding-left:20px;color:var(--ink);line-height:1.6}.dbody li{margin:4px 0}
+.thw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.th{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid;cursor:pointer;text-align:left;transition:transform .15s}
+.th:hover{transform:scale(1.04)}.th i{width:14px;height:14px;border-radius:50%;flex:none}.th[aria-pressed=true]{outline:2px solid var(--accent)}
+.chat{height:150px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px;font-size:14px}
+.chat p{margin:2px 0;color:var(--ink)}.chat b{color:var(--accent)}
+[data-skin=crt]{--r:6px;--body:'Courier New',monospace;--display:'Courier New',monospace}
+[data-skin=crt] .stage{border:16px solid var(--line);border-radius:34px/28px;box-shadow:inset 0 0 60px #000,0 0 0 4px var(--panel)}
+[data-skin=crt] .stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+[data-skin=md]{--r:20px;--body:Roboto,'Google Sans',system-ui,sans-serif}
+[data-skin=md] .btn,[data-skin=md] .tabs button{border-radius:99px}
+[data-skin=ios]{--r:14px;--body:-apple-system,'SF Pro Text','Helvetica Neue',system-ui,sans-serif;--display:-apple-system,'SF Pro Display',system-ui,sans-serif}
+[data-skin=ios] aside,[data-skin=ios] nav{backdrop-filter:blur(20px)}
+@media (max-width:800px){
+  body{grid-template-rows:56px auto minmax(0,1fr)}
+  nav{order:-2}.logo2{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#dash{grid-column:1/-1;overflow:auto;padding:8px 24px 60px;min-height:0;animation:rise .5s ease}
+body[data-view=home] aside,body[data-view=home] main{display:none}
+body[data-view=watch] #dash{display:none}
+#dash section h2{font:800 20px var(--display);margin:22px 0 8px}
+.dtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dtop h2{margin:22px auto 8px 0!important}
+.rowx{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity}
+.card{flex:none;width:150px;background:none;border:0;text-align:left;cursor:pointer;scroll-snap-align:start;padding:0;transition:transform .2s}
+.card:hover,.card:focus-visible{transform:scale(1.07)}
+.thumb{aspect-ratio:4/3;background:var(--panel);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;font:800 22px var(--display);color:var(--dim)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.card .nm{margin-top:6px;font-size:13px;white-space:normal;max-height:2.8em;overflow:hidden}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.feedgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
+.fc{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .2s}
+.fc:hover{transform:translateY(-3px)}.fc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.fc div{padding:10px 12px}.fc .s{font-size:12px;color:var(--dim)}
+#emb{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}#emb[hidden]{display:none}
+[data-ui=simple] #bRec,[data-ui=simple] #bSave,[data-ui=simple] #bPip,[data-ui=simple] #bCast,[data-ui=simple] .srcs,[data-ui=simple] #epg,[data-ui=simple] #bAdult,[data-ui=simple] #bSet,[data-ui=simple] .adv,[data-ui=simple] aside .row{display:none!important}
+#land{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px;overflow:auto;transition:opacity .6s,transform .6s}
+#land.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.lbg{position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 20%,color-mix(in srgb,var(--accent) 45%,transparent),transparent),radial-gradient(50% 50% at 80% 80%,color-mix(in srgb,var(--ink) 14%,transparent),transparent);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.15) translate(2%,3%)}}
+.lin{position:relative;max-width:640px;animation:rise .8s ease}
+.lh{font:800 clamp(40px,9vw,76px)/1 var(--display);letter-spacing:-.03em;margin:22px 0 14px}
+.lp{font-size:18px;color:var(--dim);margin:0 0 26px}
+.lcta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.big{padding:14px 26px;font-size:17px}
+.lsub{font-size:13px;color:var(--dim);margin:16px 0}
+.lfeat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.lfeat span{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--dim)}
+@media (max-width:800px){body[data-view=home]{grid-template-rows:56px minmax(0,1fr)}#dash{padding:4px 14px 60px}}
+
+.mbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 20px 4px}
+.mbar .btn{padding:6px 10px}.mbar select{width:auto;padding:6px 8px}.mbar label.btn{cursor:pointer}
+.queue{display:flex;gap:4px;flex-wrap:wrap;padding:0 20px 8px}.queue .btn{padding:4px 10px}
+.gi{display:flex;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin:6px 0}
+.gi .d{font-size:12px;color:var(--dim)}.gi a.btn{text-decoration:none}
+.fc .btn[aria-pressed=false],.chips .btn[aria-pressed=false]{opacity:.5}
+.fc a{color:var(--ink);text-decoration:none;font-weight:500}
+.fc{color:var(--ink)}
+@media (max-width:800px){main.has .mbar{padding:6px 14px 2px}}
+</style>
+</head>
+<body data-view="home" data-ui="advanced">
+<nav>
+  <a href="#" class="logo2" id="logoHome">CHANNEL SURF</a>
+  <button class="btn" id="nHome">Home</button>
+  <button class="btn" id="nPlayer">Player</button>
+  <button class="btn" id="nOpen">Play a link</button>
+  <button class="btn" id="nGuide">Media guide</button>
+  <button class="btn" id="nSafe" aria-pressed="false">Safe mode</button>
+  <button class="btn" id="nUi">Simple view</button>
+  <button class="btn" data-pg="how">How to</button>
+  <button class="btn" data-pg="qa">Q&amp;A</button>
+  <button class="btn" id="nParty">Watch party</button>
+  <button class="btn" id="nTheme">Themes</button>
+  <button class="btn primary" data-pg="coffee">☕ Donate</button>
+</nav>
+<div id="dash">
+  <section><h2>Search</h2>
+    <div class="line"><input id="sQ" class="field" placeholder="Search channels, movies, music and videos" aria-label="Search everything">
+      <select id="sCat" class="field" style="width:auto" aria-label="Category"><option value="">Any category</option><option>documentary</option><option>music</option><option>news</option><option>sports</option><option>animation</option><option>comedy</option><option>horror</option><option>science fiction</option><option>classic</option><option>education</option><option>nature</option><option>travel</option></select>
+      <select id="sType" class="field adv" style="width:auto" aria-label="Type"><option value="">Video and audio</option><option value="movies">Video</option><option value="audio">Audio</option></select>
+      <button class="btn primary" id="sGo">Search</button></div>
+    <div class="rowx" id="rSearch"></div></section>
+  <section><h2>Your favourites</h2><div class="rowx" id="rFav"></div></section>
+  <section><h2>Top channels</h2><div class="rowx" id="rTop"></div></section>
+  <section><div class="dtop"><h2>Free movies</h2>
+    <input id="mQ" class="field adv" style="width:160px" placeholder="Search movies" aria-label="Search movies">
+    <select id="mCol" class="field" style="width:auto" aria-label="Movie collection"><option value="feature_films">Feature films</option><option value="classic_tv">Classic TV</option><option value="SciFi_Horror">Sci-fi and horror</option><option value="prelinger">Vintage and educational</option></select></div>
+    <div class="rowx" id="rMov"></div><p class="sub">Public-domain and freely shared films from the Internet Archive.</p></section>
+  <section><h2>Social feeds</h2>
+    <div class="line"><input id="fSearch" class="field" placeholder="Search posts" aria-label="Search posts"><button class="btn" id="fRefresh">Refresh</button></div>
+    <div class="chips" id="fChips"></div>
+    <div class="line adv"><select id="fKind" class="field" style="width:auto" aria-label="Account type"></select><input id="fVal" class="field" placeholder="Account name" aria-label="Account name"><button class="btn" id="fAdd">Add account</button></div>
+    <div class="note" id="fNote2"></div><p class="sub">Reads the public feeds that accounts publish themselves. Nothing is scraped and no login is used.</p>
+    <div class="feedgrid" id="fGrid"></div></section>
+</div>
+<aside>
+  <div class="head">
+    <h1>Channel <span>Surf</span></h1>
+    <input id="q" class="field" type="search" placeholder="Search channels  ( / )" autocomplete="off" aria-label="Search channels">
+    <div class="row">
+      <select id="country" class="field" aria-label="Country"><option value="">All countries</option></select>
+      <select id="cat" class="field" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <div class="tabs">
+      <button id="tAll" aria-pressed="true">All</button>
+      <button id="tFav" aria-pressed="false">Favourites</button>
+      <button id="bAdult" class="btn" aria-pressed="false" title="Show adult channels">18+ off</button>
+      <button id="bSet" class="btn" title="Playlists, guide and finder" aria-label="Sources and settings">⚙</button>
+    </div>
+  </div>
+  <div class="count" id="count">Loading channel list…</div>
+  <ul id="list"></ul>
+</aside>
+
+<main id="main">
+  <div class="stage">
+    <video id="v" controls playsinline autoplay></video>
+    <iframe id="emb" hidden allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Embedded player"></iframe>
+    <div class="msg" id="msg"><div><b>Pick a channel</b>Search or filter on the left, then tap a channel to start watching.</div></div>
+  </div>
+  <div class="mbar" id="mbar">
+    <button class="btn" id="mPrev" title="Previous" aria-label="Previous">⏮</button>
+    <button class="btn" id="mBack" title="Back 10 seconds">−10s</button>
+    <button class="btn" id="mPlay">Play / Pause</button>
+    <button class="btn" id="mFwd" title="Forward 10 seconds">+10s</button>
+    <button class="btn" id="mNext" title="Next" aria-label="Next">⏭</button>
+    <select id="mSpeed" class="field adv" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+    <button class="btn adv" id="mLoop" aria-pressed="false">Loop</button>
+    <label class="btn adv">Subtitles<input type="file" id="mSub" accept=".vtt,.srt" hidden></label>
+    <select id="mTracks" class="field adv" aria-label="Subtitle track"><option value="-1">Subtitles off</option></select>
+    <label class="btn adv">Add media<input type="file" id="mAdd" multiple accept="video/*,audio/*" hidden></label>
+  </div>
+  <div class="queue" id="queue" hidden></div>
+  <div class="info">
+    <div>
+      <h2 id="title">&nbsp;</h2>
+      <div class="meta" id="meta"></div>
+      <div id="pills"></div>
+    </div>
+    <div class="actions">
+      <span class="status" id="status"></span>
+      <button class="btn" id="bShare">Share</button>
+      <button class="btn" id="bRec" aria-pressed="false">Record</button>
+      <button class="btn" id="bSave" title="Download this channel as an .m3u file for VLC or other players">Save .m3u</button>
+      <button class="btn" id="bPip">Pop out</button>
+      <button class="btn" id="bCast">Cast</button>
+    </div>
+  </div>
+  <div class="srcs" id="srcs" aria-label="Alternative streams"></div>
+  <div class="epg" id="epg"></div>
+</main>
+
+<div id="land"><div class="lbg"></div><div class="lin">
+  <div class="logo2" style="margin:0">CHANNEL SURF</div>
+  <div class="lh">Every channel.<br>One place.</div>
+  <p class="lp">Live TV from around the world, free movies and your favourite feeds, ready when you are.</p>
+  <div class="lcta"><button class="btn primary big" data-enter="simple">Simple view</button><button class="btn big" data-enter="advanced">Advanced view</button></div>
+  <p class="lsub">Simple keeps things clean. Advanced adds recording, casting, guides and playlists. You can switch any time.</p>
+  <div class="lfeat"><span>Live TV worldwide</span><span>Free movies</span><span>Social feeds</span><span>Watch parties</span></div>
+</div></div>
+
+<dialog id="guideDlg"><div class="dbody">
+  <div class="line" style="justify-content:space-between;align-items:center"><h2>Media guide</h2><button class="btn" data-close>Close</button></div>
+  <p>Built from the iptv-org awesome-iptv list. Add playlists and repositories with one tap, or open a resource. Add your own reference lists at the bottom.</p>
+  <div class="line"><input id="gFilter" class="field" placeholder="Filter the guide" aria-label="Filter guide"></div>
+  <div id="gList"></div>
+  <h3>Add a reference list</h3>
+  <p>A GitHub repository, or a link to a Markdown file that lists resources.</p>
+  <div class="line"><input id="gAdd" class="field" placeholder="https://github.com/owner/repo" aria-label="Reference list link"><button class="btn" id="gAddGo">Add</button></div>
+  <div class="note" id="gaNote"></div>
+</div></dialog>
+
+<dialog id="openDlg"><div class="dbody">
+  <div class="line" style="justify-content:space-between;align-items:center"><h2>Play a link</h2><button class="btn" data-close>Close</button></div>
+  <p>Paste a stream or video link (.m3u8, .mp4, .webm, .mp3), a YouTube, Vimeo, X, Instagram or Telegram post, a playlist (.m3u) or a GitHub repository. Social posts play in each platform’s own embedded player, so their rules and any age checks still apply. Or pick a file from this device.</p>
+  <div class="line"><input id="oUrl" class="field" placeholder="https://…" aria-label="Link"><button class="btn primary" id="oGo">Play</button><button class="btn" id="oQ">Add to queue</button></div>
+  <div class="line"><input id="oFile" type="file" accept="video/*,audio/*,.m3u8,.mp4,.webm,.mkv" class="field"></div>
+  <div class="note" id="oNote"></div>
+</div></dialog>
+
+<dialog id="pg"><div class="dbody">
+  <div class="line" style="align-items:center"><div class="tabs" id="pgTabs" style="flex:1;margin:0">
+    <button data-t="how">How to</button><button data-t="qa">Q&amp;A</button><button data-t="coffee">Donate</button></div>
+    <button class="btn" data-close>Close</button></div>
+  <section data-p="how"><h2>How to use Channel Surf</h2><ol>
+    <li><b>Pick a channel.</b> Search, or filter by country and category. Tap ★ to keep favourites.</li>
+    <li><b>If a stream fails,</b> the app tries the next one. You can also choose a stream under the player.</li>
+    <li><b>Add more channels.</b> Open ⚙, then paste a playlist link, choose a file, or use Find channels on the web.</li>
+    <li><b>See what is on.</b> Paste an XMLTV guide link under ⚙ to get On now and Up next.</li>
+    <li><b>Take it with you.</b> Record saves a video, Save .m3u saves a playlist, Pop out floats the video, Cast sends it to a TV.</li>
+    <li><b>Watch together.</b> Tap Watch party, start a room and send the link. Everyone follows the same channel and can chat.</li>
+    <li><b>Make it yours.</b> Tap Themes to choose from 30 looks: analog TV, modern TV, Android and iOS.</li>
+    <li><b>Share.</b> Share copies a link to the channel you are watching.</li></ol></section>
+  <section data-p="qa" hidden><h2>Questions and answers</h2>
+    <details><summary>Why won’t a channel play?</summary><p>The stream may be offline, its server may block browsers, or it may use http on an https page. Try another stream or channel.</p></details>
+    <details><summary>Does the watch party keep everyone in sync?</summary><p>Everyone sees the same channel and shares play and pause. Live streams can differ by a few seconds between devices. The app must be hosted on a web address, and everyone needs the link.</p></details>
+    <details><summary>Where are my favourites and settings stored?</summary><p>On this device, in your browser. Clearing site data removes them.</p></details>
+    <details><summary>Why did Record fail?</summary><p>Browsers only record streams that allow it. Start the video first, then press Record.</p></details>
+    <details><summary>Why is there no programme guide?</summary><p>You need an XMLTV link from a guide provider. Add it under ⚙.</p></details>
+    <details><summary>How do I hide adult channels?</summary><p>Keep the 18+ switch off. It is off by default.</p></details>
+    <details><summary>Does it work on phones and TVs?</summary><p>Yes, in any modern browser. Use Cast or AirPlay to send video to a TV.</p></details>
+    <details><summary>Where do the channels come from?</summary><p>From the public iptv-org database and playlists you add. We do not host any streams.</p></details></section>
+  <section data-p="coffee" hidden><h2>Buy us a coffee ☕</h2>
+    <p style="font-size:15px">Channel Surf is free. If it saves you time, a coffee helps keep it running and growing.</p>
+    <div class="line"><a class="btn primary" id="coffeeBtn" target="_blank" rel="noopener" style="text-decoration:none">Buy us a coffee</a></div>
+    <div class="note" id="coffeeNote"></div>
+    <p>No money to spare? Sharing the app with a friend helps just as much.</p></section>
+</div></dialog>
+
+<dialog id="thDlg"><div class="dbody">
+  <div class="line" style="justify-content:space-between;align-items:center"><h2>Themes</h2><button class="btn" data-close>Close</button></div>
+  <p>30 looks. Your choice is saved on this device.</p><div id="thGrid"></div></div></dialog>
+
+<dialog id="partyDlg"><div class="dbody">
+  <div class="line" style="justify-content:space-between;align-items:center"><h2>Watch party</h2><button class="btn" data-close>Close</button></div>
+  <p>Start a room and send the link. Anyone in the room can change the channel, pause or play, and chat.</p>
+  <div class="line"><button class="btn primary" id="pStart">Start a room</button><input id="pJoin" class="field" placeholder="or paste a room code" aria-label="Room code"><button class="btn" id="pJoinGo">Join</button></div>
+  <div class="line"><input id="pLink" class="field" readonly placeholder="Your invite link appears here" aria-label="Invite link"><button class="btn" id="pCopy">Copy</button></div>
+  <div class="note" id="pStat"></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="line"><input id="chatIn" class="field" placeholder="Say something" aria-label="Chat message"><button class="btn" id="chatGo">Send</button></div>
+</div></dialog>
+
+<dialog id="adultDlg">
+  <div class="dbody">
+    <h2>Show adult channels?</h2>
+    <p>This turns on channels that iptv-org or your playlists flag as adult. Only continue if you are 18 or older and it is legal where you are.</p>
+    <div class="line"><button class="btn primary" id="adultYes">I am 18+, show them</button><button class="btn" id="adultNo">Cancel</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg">
+  <div class="dbody">
+    <div class="line" style="justify-content:space-between;align-items:center">
+      <h2>Sources and settings</h2><button class="btn" id="dClose">Close</button>
+    </div>
+
+    <h3>Find channels on the web</h3>
+    <p>Searches GitHub for public IPTV playlist repositories, lists the .m3u files inside, and adds the ones you pick. GitHub allows about 10 searches a minute without a login.</p>
+    <div class="line"><input id="fq" class="field" placeholder="e.g. south africa, sports, news" aria-label="Finder query"><button class="btn primary" id="fGo">Search</button></div>
+    <div class="note" id="fNote"></div>
+    <ul class="res" id="fRes"></ul>
+    <div class="line"><button class="btn" id="fFree">Add Free-TV playlist</button></div>
+
+    <h3>Add your own playlist</h3>
+    <p>Paste a link to an M3U/M3U8 file, choose a file from your device, or paste the playlist text. Links must allow cross-origin requests (GitHub raw links do).</p>
+    <div class="line"><input id="pUrl" class="field" placeholder="https://example.com/playlist.m3u" aria-label="Playlist URL"><button class="btn" id="pUrlGo">Add</button></div>
+    <div class="line"><input id="pFile" type="file" accept=".m3u,.m3u8,.txt,text/plain,audio/x-mpegurl,application/vnd.apple.mpegurl" class="field"></div>
+    <textarea id="pText" class="field" rows="3" placeholder="#EXTM3U ... paste playlist text"></textarea>
+    <div class="line"><button class="btn" id="pTextGo">Add pasted text</button><button class="btn" id="pClear">Remove all added playlists</button></div>
+    <div class="note" id="pNote"></div>
+
+    <h3>Add a GitHub repository</h3>
+    <p>Paste owner/repo or a repository link. Every playlist file (.m3u, .m3u8) in it is added.</p>
+    <div class="line"><input id="gIn" class="field" placeholder="iptv-org/iptv" aria-label="GitHub repository"><button class="btn primary" id="gGo">Add repository</button></div>
+    <div class="note" id="gNote"></div>
+
+    <h3>Programme guide (EPG)</h3>
+    <p>Paste an XMLTV link (.xml or .xml.gz). Channels are matched by their guide ID or name. Playlists that declare a guide link load it automatically.</p>
+    <div class="line"><input id="eUrl" class="field" placeholder="https://example.com/epg.xml.gz" aria-label="XMLTV URL"><button class="btn" id="eGo">Load</button></div>
+    <div class="note" id="eNote"></div>
+
+    <h3>Download playlists</h3>
+    <p>Save channels as an .m3u playlist for VLC, Kodi, TiviMate and other players. Adult channels are only included when the 18+ switch is on.</p>
+    <div class="line"><button class="btn" id="xFav">Download favourites</button><button class="btn" id="xList">Download current list</button></div>
+    <div class="note" id="xNote"></div>
+
+    <h3>Adult channels</h3>
+    <div class="sw"><input type="checkbox" id="adultChk"><label for="adultChk">Show channels flagged as adult (18+)</label></div>
+  </div>
+</dialog>
+
+<script>
+const API = 'https://iptv-org.github.io/api/';
+const FREETV = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8';
+const $ = id => document.getElementById(id);
+const PAGE = 150;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let channels = [], index = new Map(), countries = new Map(), cats = new Map();
+let shown = PAGE, current = null, srcIdx = 0, hls = null;
+let favs = new Set(store.get('iptv-favs', []));
+let adultOn = store.get('iptv-adult', false);
+let lists = store.get('iptv-lists', []);
+let epgUrl = store.get('iptv-epg', '');
+let epg = { byId: new Map(), byName: new Map() };
+const ADULT_RE = /\b(xxx|adult|porn|erotic|playboy|hustler|18\+)\b/i;
+
+/* ---------- data ---------- */
+const rank = s => ({ '2160p': 0, '1080p': 1, '720p': 2, '576p': 3, '480p': 4, '360p': 5, '240p': 6 }[s.quality] ?? 9);
+const keyOf = c => (c.name + ' ' + (c.alt_names || []).join(' ')).toLowerCase();
+
+async function load() {
+  try {
+    const [ch, st, co, ca] = await Promise.all(['channels', 'streams', 'countries', 'categories']
+      .map(n => fetch(API + n + '.json').then(r => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); })));
+    co.forEach(c => countries.set(c.code, c));
+    ca.forEach(c => cats.set(c.id, c.name));
+    const streams = new Map();
+    st.forEach(s => { if (s.channel) (streams.get(s.channel) || streams.set(s.channel, []).get(s.channel)).push(s); });
+    const base = ch.filter(c => !c.closed && streams.has(c.id)).map(c => ({
+      id: c.id, name: c.name, alt_names: c.alt_names, logo: c.logo, country: c.country, network: c.network,
+      website: c.website, categories: c.categories || [], nsfw: !!c.is_nsfw, origin: 'iptv-org',
+      streams: streams.get(c.id).sort((a, b) => rank(a) - rank(b))
+    }));
+    addChannels(base);
+    for (const u of lists) await addPlaylistUrl(u, true);
+    if (epgUrl) loadEpg(epgUrl, true);
+    renderDash();
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (index.has(hash)) play(index.get(hash));
+    if (pend && index.has(pend.id)) { play(index.get(pend.id), pend.i, true); pend = null; }
+  } catch (e) {
+    $('count').textContent = 'Could not load the channel list: ' + e.message + '. Check your connection and reload.';
+  }
+}
+
+function addChannels(list) {
+  let added = 0;
+  for (const c of list) {
+    const ex = index.get(c.id);
+    if (ex) {
+      const have = new Set(ex.streams.map(s => s.url));
+      c.streams.forEach(s => { if (!have.has(s.url)) { ex.streams.push(s); added++; } });
+      if (!ex.logo && c.logo) ex.logo = c.logo;
+    } else {
+      c._k = keyOf(c); index.set(c.id, c); channels.push(c); added++;
+    }
+  }
+  channels.sort((a, b) => a.name.localeCompare(b.name));
+  fillFilters(); render();
+  return added;
+}
+
+function parseM3U(text) {
+  const out = new Map(); let meta = null, guide = '';
+  const lines = text.split(/\r?\n/);
+  const head = lines.find(l => l.startsWith('#EXTM3U')) || '';
+  const g = head.match(/(?:x-tvg-url|url-tvg)="([^"]+)"/i); if (g) guide = g[1].split(',')[0];
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (!l) continue;
+    if (l.startsWith('#EXTINF')) {
+      const attrs = {}; l.replace(/([\w-]+)="([^"]*)"/g, (_, k, v) => { attrs[k.toLowerCase()] = v; });
+      const name = (l.slice(l.lastIndexOf(',') + 1).trim() || attrs['tvg-name'] || 'Unnamed');
+      meta = { name, attrs };
+    } else if (!l.startsWith('#') && meta) {
+      const a = meta.attrs, key = (a['tvg-id'] || meta.name).trim();
+      const cat = (a['group-title'] || '').split(';')[0].trim();
+      let c = out.get(key);
+      if (!c) {
+        const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (slug && !cats.has(slug)) cats.set(slug, cat);
+        c = { id: key, name: meta.name, logo: a['tvg-logo'] || '', country: '', categories: slug ? [slug] : [],
+          nsfw: ADULT_RE.test(cat + ' ' + meta.name), origin: 'added', streams: [] };
+        out.set(key, c);
+      }
+      const q = (meta.name.match(/\b(2160|1080|720|576|480|360|240)p\b/) || [])[0];
+      c.streams.push({ url: l, quality: q || '', title: meta.name });
+      meta = null;
+    }
+  }
+  return { list: [...out.values()], guide };
+}
+
+async function addPlaylistText(text, label) {
+  const { list, guide } = parseM3U(text);
+  if (!list.length) throw new Error('No channels found in that playlist.');
+  const n = addChannels(list);
+  if (guide && !epgUrl) { $('eUrl').value = guide; loadEpg(guide, true); }
+  return label + ': ' + list.length.toLocaleString() + ' channels read, ' + n.toLocaleString() + ' new.';
+}
+async function addPlaylistUrl(url, quiet) {
+  const note = $('pNote');
+  try {
+    if (!quiet) note.textContent = 'Loading…';
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const msg = await addPlaylistText(await r.text(), url.split('/').pop() || url);
+    if (!lists.includes(url)) { lists.push(url); store.set('iptv-lists', lists); }
+    if (!quiet) note.textContent = msg;
+    return msg;
+  } catch (e) {
+    const m = 'Could not add that playlist (' + e.message + '). The host may block browser requests.';
+    if (!quiet) note.textContent = m;
+    return m;
+  }
+}
+
+function fillFilters() {
+  const cs = $('country'), ca = $('cat'), cv = cs.value, av = ca.value;
+  cs.length = 1; ca.length = 1;
+  const used = new Set(channels.map(c => c.country));
+  [...used].filter(Boolean).map(c => countries.get(c)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name))
+    .forEach(c => cs.add(new Option((c.flag || '') + ' ' + c.name, c.code)));
+  if (used.has('')) cs.add(new Option('Unsorted (added playlists)', '_'));
+  const uc = new Set(channels.flatMap(c => c.categories));
+  [...uc].filter(id => cats.has(id)).sort((a, b) => cats.get(a).localeCompare(cats.get(b)))
+    .forEach(id => ca.add(new Option(cats.get(id), id)));
+  cs.value = cv; ca.value = av;
+}
+
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), co = $('country').value, ca = $('cat').value;
+  const onlyFav = $('tFav').getAttribute('aria-pressed') === 'true';
+  return channels.filter(c => (adultOn || !c.nsfw) && (!onlyFav || favs.has(c.id))
+    && (!co || (co === '_' ? !c.country : c.country === co))
+    && (!ca || c.categories.includes(ca)) && (!q || c._k.includes(q)));
+}
+
+/* ---------- list ---------- */
+const initials = n => n.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+let autoFound = '';
+
+function render() {
+  const list = filtered(), ul = $('list'), q = $('q').value.trim();
+  $('count').textContent = list.length.toLocaleString() + ' channel' + (list.length === 1 ? '' : 's');
+  ul.textContent = '';
+  if (!list.length) {
+    const li = document.createElement('li'); li.className = 'count';
+    li.textContent = $('tFav').getAttribute('aria-pressed') === 'true'
+      ? 'No favourites yet. Tap the star next to a channel to save it.' : 'No channels match. Try a different search or filter.';
+    ul.append(li);
+  }
+  const frag = document.createDocumentFragment();
+  list.slice(0, shown).forEach(c => {
+    const li = document.createElement('li');
+    const row = document.createElement('div'); row.className = 'ch'; row.tabIndex = 0; row.setAttribute('role', 'button');
+    if (current && current.id === c.id) row.setAttribute('aria-current', 'true');
+    const logo = document.createElement('div'); logo.className = 'logo';
+    if (c.logo) { const im = new Image(); im.loading = 'lazy'; im.alt = ''; im.src = c.logo; im.onerror = () => { im.remove(); logo.textContent = initials(c.name); }; logo.append(im); }
+    else logo.textContent = initials(c.name);
+    const t = document.createElement('div');
+    const n = document.createElement('div'); n.className = 'nm'; n.textContent = c.name;
+    const s = document.createElement('div'); s.className = 'sub';
+    const co = countries.get(c.country);
+    s.textContent = [co ? co.name : (c.origin === 'added' ? 'Added' : ''), c.categories.map(x => cats.get(x) || x).slice(0, 2).join(', '), c.nsfw ? '18+' : ''].filter(Boolean).join(' · ');
+    t.append(n, s);
+    const f = document.createElement('button'); f.className = 'fav'; f.textContent = '★';
+    f.setAttribute('aria-pressed', favs.has(c.id)); f.setAttribute('aria-label', 'Favourite ' + c.name);
+    f.onclick = e => { e.stopPropagation(); favs.has(c.id) ? favs.delete(c.id) : favs.add(c.id); store.set('iptv-favs', [...favs]); f.setAttribute('aria-pressed', favs.has(c.id)); if ($('tFav').getAttribute('aria-pressed') === 'true') render(); };
+    row.append(logo, t, f);
+    row.onclick = () => play(c);
+    row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(c); } };
+    li.append(row); frag.append(li);
+  });
+  ul.append(frag);
+  if (list.length > shown) {
+    const b = document.createElement('button'); b.className = 'btn more'; b.textContent = 'Show more (' + (list.length - shown).toLocaleString() + ' left)';
+    b.onclick = () => { shown += PAGE; render(); };
+    const li = document.createElement('li'); li.append(b); ul.append(li);
+  }
+  if (q.length >= 3 && list.length < 5) {
+    const li = document.createElement('li'); li.style.textAlign = 'center';
+    const b = document.createElement('button'); b.className = 'btn more'; b.textContent = 'Find “' + q + '” on the web';
+    b.onclick = () => openFinder(q);
+    li.append(b); ul.append(li);
+    if (!list.length && autoFound !== q.toLowerCase()) { autoFound = q.toLowerCase(); autoFind(q); }
+  }
+}
+
+/* ---------- playback ---------- */
+function play(c, idx = 0, remote) {
+  if (typeof stopRec === 'function') stopRec();
+  if (party && !remote) bcast({ t: 'ch', id: c.id, i: idx });
+  current = c; srcIdx = idx;
+  if (!c.id.startsWith('link:')) location.hash = encodeURIComponent(c.id);
+  setView('watch');
+  v.querySelectorAll('track').forEach(t => t.remove()); refreshTracks(); renderQ();
+  $('main').classList.add('has');
+  $('title').textContent = c.name;
+  const co = countries.get(c.country);
+  $('meta').textContent = [co && (co.flag + ' ' + co.name), c.network, c.website && c.website.replace(/^https?:\/\//, '')].filter(Boolean).join(' · ');
+  $('pills').textContent = '';
+  c.categories.forEach(x => { const p = document.createElement('span'); p.className = 'pill'; p.textContent = cats.get(x) || x; $('pills').append(p); });
+  renderSrcs(); loadStream(); renderEpg(); render();
+}
+
+function renderSrcs() {
+  const box = $('srcs'); box.textContent = '';
+  if (current.streams.length < 2) return;
+  current.streams.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.textContent = (s.quality || 'Stream ' + (i + 1)) + (s.title && s.title !== current.name ? ' · ' + s.title : '');
+    b.setAttribute('aria-pressed', i === srcIdx);
+    b.onclick = () => { srcIdx = i; renderSrcs(); loadStream(); };
+    box.append(b);
+  });
+}
+
+function setMsg(head, body) {
+  const m = $('msg'); m.textContent = '';
+  if (!head) { m.style.display = 'none'; return; }
+  m.style.display = 'grid';
+  const d = document.createElement('div'), b = document.createElement('b');
+  b.textContent = head; d.append(b, body); m.append(d);
+}
+function setStatus(t, cls) { const s = $('status'); s.textContent = t; s.className = 'status ' + (cls || ''); }
+
+function loadStream() {
+  const v = $('v'), s = current.streams[srcIdx], emb = $('emb');
+  emb.hidden = true; emb.removeAttribute('src');
+  if (s.embed) { if (hls) { hls.destroy(); hls = null; } v.removeAttribute('src'); v.load(); emb.hidden = false; emb.src = s.url; setMsg(''); setStatus('Embedded player', 'ok'); return; }
+  if (hls) { hls.destroy(); hls = null; }
+  v.removeAttribute('src'); v.load();
+  setMsg('Connecting…', current.name); setStatus('Connecting', '');
+  if (location.protocol === 'https:' && s.url.startsWith('http://'))
+    return fail('This stream is not secure (http) and the browser blocks it on an https page. Open this app from a local file or an http address, or try another stream.');
+  const ok = () => { setMsg(''); setStatus('Live' + (s.quality ? ' · ' + s.quality : ''), 'ok'); };
+  const isHls = (/\.m3u8(\?|$)/i.test(s.url) || !/\.(mp4|m4v|webm|mkv|ogg|ogv|oga|mp3|m4a|aac|flac|wav|ts)(\?|$)/i.test(s.url)) && !s.native;
+  if (isHls && window.Hls && Hls.isSupported()) {
+    hls = new Hls({ lowLatencyMode: true, maxBufferLength: 30, enableWorker: true });
+    hls.loadSource(s.url); hls.attachMedia(v);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
+    hls.on(Hls.Events.FRAG_LOADED, ok);
+    hls.on(Hls.Events.ERROR, (_, d) => {
+      if (!d.fatal) return;
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR) { hls.recoverMediaError(); return; }
+      if (d.type === Hls.ErrorTypes.NETWORK_ERROR) { hls.startLoad(); return; }
+      fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? 'The stream is offline or its server does not allow browser playback.' : 'The stream could not be played.');
+    });
+  } else {
+    v.src = s.url; v.onplaying = ok;
+    v.onerror = () => fail('The stream is offline or not supported by this browser.');
+    v.play().catch(() => {});
+  }
+}
+
+function fail(reason) {
+  const next = srcIdx + 1;
+  setStatus('Offline', 'bad');
+  if (next < current.streams.length) {
+    srcIdx = next; renderSrcs(); setMsg('Trying another stream…', 'Stream ' + (next + 1) + ' of ' + current.streams.length);
+    setTimeout(loadStream, 400); return;
+  }
+  setMsg('Can\u2019t play this channel', reason + ' Pick another channel.');
+}
+
+/* ---------- pop-out and cast ---------- */
+const v = $('v');
+const canPip = document.pictureInPictureEnabled || typeof v.webkitSetPresentationMode === 'function';
+const canCast = !!v.remote || typeof v.webkitShowPlaybackTargetPicker === 'function';
+$('bPip').disabled = !canPip; $('bCast').disabled = !canCast;
+if (!canPip) $('bPip').title = 'Picture-in-picture is not supported in this browser';
+if (!canCast) $('bCast').title = 'Casting needs Chrome, Edge (Chromecast) or Safari (AirPlay)';
+$('bPip').onclick = async () => {
+  try {
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    else if (v.requestPictureInPicture) await v.requestPictureInPicture();
+    else v.webkitSetPresentationMode(v.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
+  } catch (e) { setStatus('Pop-out unavailable', 'bad'); }
+};
+$('bCast').onclick = async () => {
+  if (!current) return setStatus('Pick a channel first', 'bad');
+  try {
+    if (v.remote) {
+      if (hls) { hls.destroy(); hls = null; v.src = current.streams[srcIdx].url; }
+      await v.remote.prompt();
+    } else v.webkitShowPlaybackTargetPicker();
+  } catch (e) { setStatus('No cast device chosen', 'bad'); }
+};
+
+/* Persist volume & muted */
+try {
+  const savedVol = store.get('iptv-vol', null);
+  if (savedVol !== null && typeof savedVol === 'number') v.volume = Math.max(0, Math.min(1, savedVol));
+  v.muted = !!store.get('iptv-muted', false);
+} catch (e) {}
+v.addEventListener('volumechange', () => {
+  store.set('iptv-vol', v.volume);
+  store.set('iptv-muted', v.muted);
+});
+
+/* ---------- downloads ---------- */
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+const safe = s => s.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'channel';
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+const q2 = s => String(s || '').replace(/"/g, "'");
+function toM3U(list, allStreams) {
+  let out = '#EXTM3U\n';
+  list.forEach(c => (allStreams ? c.streams : c.streams.slice(0, 1)).forEach(s => {
+    out += '#EXTINF:-1 tvg-id="' + q2(c.id) + '" tvg-logo="' + q2(c.logo) + '" group-title="' + q2(c.categories.map(x => cats.get(x) || x)[0]) + '",' + c.name.replace(/[\r\n,]+/g, ' ') + '\n' + s.url + '\n';
+  }));
+  return new Blob([out], { type: 'audio/x-mpegurl' });
+}
+$('bSave').onclick = () => {
+  if (!current) return setStatus('Pick a channel first', 'bad');
+  download(toM3U([current], true), safe(current.name) + '.m3u');
+};
+$('xFav').onclick = () => {
+  const l = channels.filter(c => favs.has(c.id) && (adultOn || !c.nsfw));
+  if (!l.length) { $('xNote').textContent = 'No favourites to download yet.'; return; }
+  download(toM3U(l, false), 'favourites.m3u'); $('xNote').textContent = l.length.toLocaleString() + ' channels saved.';
+};
+$('xList').onclick = () => {
+  const l = filtered();
+  if (!l.length) { $('xNote').textContent = 'The current list is empty.'; return; }
+  download(toM3U(l, false), 'channels-' + stamp() + '.m3u'); $('xNote').textContent = l.length.toLocaleString() + ' channels saved.';
+};
+
+let rec = null, recChunks = [], recTick = null;
+function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
+$('bRec').onclick = () => {
+  if (rec) return stopRec();
+  if (!current) return setStatus('Pick a channel first', 'bad');
+  const stream = v.captureStream ? v.captureStream() : v.mozCaptureStream ? v.mozCaptureStream() : null;
+  if (!stream || !window.MediaRecorder) return setStatus('Recording is not supported in this browser', 'bad');
+  if (!stream.getTracks().length) return setStatus('Wait for the video to start, then record', 'bad');
+  const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
+  const name = safe(current.name);
+  try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); } catch (e) { rec = null; return setStatus('Recording failed to start', 'bad'); }
+  recChunks = []; const t0 = Date.now(), btn = $('bRec');
+  rec.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    clearInterval(recTick);
+    const type = (rec && rec.mimeType) || 'video/webm';
+    if (recChunks.length) download(new Blob(recChunks, { type }), name + '-' + stamp() + (type.includes('mp4') ? '.mp4' : '.webm'));
+    rec = null; recChunks = []; btn.textContent = 'Record'; btn.setAttribute('aria-pressed', 'false');
+  };
+  rec.start(1000);
+  btn.setAttribute('aria-pressed', 'true');
+  const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); btn.textContent = '■ Stop ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  tick(); recTick = setInterval(tick, 1000);
+};
+
+/* ---------- EPG ---------- */
+function xmltvTime(s) {
+  const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)\s*([+-]\d{4})?/.exec(s || ''); if (!m) return 0;
+  let t = Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  if (m[7]) t -= (m[7][0] === '-' ? -1 : 1) * (+m[7].slice(1, 3) * 60 + +m[7].slice(3, 5)) * 60000;
+  return t;
+}
+async function loadEpg(url, quiet) {
+  const note = $('eNote');
+  try {
+    if (!quiet) note.textContent = 'Loading guide…';
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+    let text;
+    if (/\.gz(\?|$)/i.test(url) && window.DecompressionStream) text = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    else text = await r.text();
+    const doc = new DOMParser().parseFromString(text, 'text/xml');
+    const names = new Map();
+    doc.querySelectorAll('channel').forEach(ch => {
+      const id = ch.getAttribute('id');
+      ch.querySelectorAll('display-name').forEach(d => names.set(d.textContent.trim().toLowerCase(), id));
+    });
+    const from = Date.now() - 3 * 3600e3, to = Date.now() + 36 * 3600e3;
+    const byId = new Map(); let n = 0;
+    doc.querySelectorAll('programme').forEach(p => {
+      const s = xmltvTime(p.getAttribute('start')), e = xmltvTime(p.getAttribute('stop'));
+      if (!e || e < from || s > to) return;
+      const id = p.getAttribute('channel');
+      const t = p.querySelector('title'), d = p.querySelector('desc');
+      (byId.get(id) || byId.set(id, []).get(id)).push({ s, e, t: t ? t.textContent : '', d: d ? d.textContent : '' });
+      n++;
+    });
+    byId.forEach(a => a.sort((x, y) => x.s - y.s));
+    epg = { byId, byName: names };
+    epgUrl = url; store.set('iptv-epg', url);
+    if (!quiet) note.textContent = n.toLocaleString() + ' programmes loaded for ' + byId.size.toLocaleString() + ' channels.';
+    if (current) renderEpg();
+  } catch (e) {
+    if (!quiet) note.textContent = 'Could not load that guide (' + e.message + '). The host may block browser requests, or the file is too large.';
+  }
+}
+function epgFor(c) {
+  return epg.byId.get(c.id) || epg.byId.get(epg.byName.get(c.name.toLowerCase())) || null;
+}
+const hm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+function renderEpg() {
+  const box = $('epg'); box.textContent = '';
+  if (!current) return;
+  const p = epgFor(current), now = Date.now();
+  if (!p) {
+    if (epg.byId.size === 0) { const d = document.createElement('div'); d.className = 'desc'; d.textContent = 'No programme guide loaded. Add an XMLTV link under ⚙ to see what is on.'; box.append(d); }
+    else { const d = document.createElement('div'); d.className = 'desc'; d.textContent = 'This channel is not in the loaded guide.'; box.append(d); }
+    return;
+  }
+  const cur = p.find(x => x.s <= now && x.e > now), up = p.filter(x => x.s > now).slice(0, 5);
+  const h = document.createElement('h3'); h.textContent = 'On now'; box.append(h);
+  const w = document.createElement('div'); w.className = 'now';
+  if (cur) {
+    const b = document.createElement('b'); b.textContent = cur.t;
+    const tm = document.createElement('div'); tm.className = 'desc'; tm.textContent = hm(cur.s) + ' – ' + hm(cur.e);
+    const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i');
+    i.style.width = Math.min(100, (now - cur.s) / (cur.e - cur.s) * 100) + '%'; bar.append(i);
+    w.append(b, tm, bar);
+    if (cur.d) { const d = document.createElement('div'); d.className = 'desc'; d.textContent = cur.d.slice(0, 260); w.append(d); }
+  } else w.textContent = 'No programme listed right now.';
+  box.append(w);
+  if (up.length) {
+    const h2 = document.createElement('h3'); h2.textContent = 'Up next'; box.append(h2);
+    const g = document.createElement('div'); g.className = 'next';
+    up.forEach(x => { const t = document.createElement('time'); t.textContent = hm(x.s); const s = document.createElement('span'); s.textContent = x.t; g.append(t, s); });
+    box.append(g);
+  }
+}
+setInterval(() => { if (current) renderEpg(); }, 30000);
+
+/* ---------- web finder (GitHub) ---------- */
+function openFinder(q) { $('fq').value = q || ''; $('dlg').showModal(); if (q) ghSearch(q); }
+async function autoFind(q) {
+  if (!lists.includes(FREETV)) { await addPlaylistUrl(FREETV, true); }
+}
+async function gh(path) {
+  const r = await fetch('https://api.github.com' + path);
+  if (r.status === 403 || r.status === 429) throw new Error('GitHub rate limit reached. Wait a minute and try again.');
+  if (!r.ok) throw new Error('GitHub error ' + r.status);
+  return r.json();
+}
+async function ghSearch(q) {
+  const note = $('fNote'), ul = $('fRes'); ul.textContent = '';
+  note.textContent = 'Searching GitHub…';
+  try {
+    const d = await gh('/search/repositories?q=' + encodeURIComponent(q + ' iptv m3u playlist') + '&sort=stars&per_page=8');
+    note.textContent = d.items.length ? d.items.length + ' repositories found. Choose one to scan for playlists.' : 'No repositories found. Try broader words.';
+    d.items.forEach(r => {
+      const li = document.createElement('li');
+      const t = document.createElement('div'); t.className = 't';
+      const name = document.createElement('b'); name.textContent = r.full_name;
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Scan';
+      t.append(name, b);
+      const dsc = document.createElement('div'); dsc.className = 'd'; dsc.textContent = '★ ' + r.stargazers_count.toLocaleString() + (r.description ? ' · ' + r.description.slice(0, 110) : '');
+      const files = document.createElement('ul'); files.className = 'res';
+      li.append(t, dsc, files);
+      b.onclick = () => scanRepo(r, files, b);
+      ul.append(li);
+    });
+  } catch (e) { note.textContent = e.message; }
+}
+async function scanRepo(r, box, btn) {
+  btn.disabled = true; btn.textContent = 'Scanning…'; box.textContent = '';
+  try {
+    const t = await gh('/repos/' + r.full_name + '/git/trees/' + encodeURIComponent(r.default_branch) + '?recursive=1');
+    const f = t.tree.filter(x => x.type === 'blob' && /\.m3u8?$/i.test(x.path) && (x.size || 0) < 8e6).slice(0, 12);
+    btn.textContent = f.length + ' playlists';
+    if (!f.length) { const li = document.createElement('li'); li.textContent = 'No playlist files found in this repository.'; box.append(li); return; }
+    f.forEach(x => {
+      const li = document.createElement('li'); li.className = 't';
+      const s = document.createElement('span'); s.textContent = x.path.length > 48 ? '…' + x.path.slice(-47) : x.path;
+      const a = document.createElement('button'); a.className = 'btn'; a.textContent = 'Add';
+      a.onclick = async () => {
+        a.disabled = true; a.textContent = 'Adding…';
+        const url = 'https://raw.githubusercontent.com/' + r.full_name + '/' + r.default_branch + '/' + x.path.split('/').map(encodeURIComponent).join('/');
+        const m = await addPlaylistUrl(url, true);
+        a.textContent = /new\./.test(m) ? 'Added' : 'Failed'; $('fNote').textContent = m;
+      };
+      li.append(s, a); box.append(li);
+    });
+  } catch (e) { btn.textContent = 'Scan'; btn.disabled = false; $('fNote').textContent = e.message; }
+}
+
+/* ---------- wiring ---------- */
+let tm;
+$('q').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { shown = PAGE; render(); }, 150); };
+$('country').onchange = $('cat').onchange = () => { shown = PAGE; render(); };
+[['tAll', 'false'], ['tFav', 'true']].forEach(([id, fav]) => $(id).onclick = () => {
+  $('tAll').setAttribute('aria-pressed', fav === 'false'); $('tFav').setAttribute('aria-pressed', fav === 'true'); shown = PAGE; render();
+});
+function syncAdult() {
+  $('bAdult').textContent = adultOn ? '18+ on' : '18+ off'; $('nSafe').textContent = adultOn ? '18+ on' : 'Safe mode'; $('nSafe').setAttribute('aria-pressed', adultOn);
+  $('bAdult').setAttribute('aria-pressed', adultOn); $('adultChk').checked = adultOn;
+  store.set('iptv-adult', adultOn); shown = PAGE; render();
+}
+function toggleAdult() { if (adultOn) { adultOn = false; syncAdult(); } else $('adultDlg').showModal(); }
+$('bAdult').onclick = toggleAdult;
+$('adultChk').onchange = e => { if (e.target.checked) { e.target.checked = false; $('dlg').close(); $('adultDlg').showModal(); } else { adultOn = false; syncAdult(); } };
+$('adultYes').onclick = () => { adultOn = true; $('adultDlg').close(); syncAdult(); };
+$('adultNo').onclick = () => $('adultDlg').close();
+$('bSet').onclick = () => { $('eUrl').value = epgUrl; $('dlg').showModal(); };
+$('dClose').onclick = () => $('dlg').close();
+$('fGo').onclick = () => { const q = $('fq').value.trim(); if (q) ghSearch(q); };
+$('fq').onkeydown = e => { if (e.key === 'Enter') $('fGo').click(); };
+$('fFree').onclick = async () => { $('fNote').textContent = 'Loading…'; $('fNote').textContent = await addPlaylistUrl(FREETV, true); };
+$('pUrlGo').onclick = () => { const u = $('pUrl').value.trim(); if (u) addPlaylistUrl(u); };
+$('pFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { $('pNote').textContent = await addPlaylistText(await f.text(), f.name); } catch (err) { $('pNote').textContent = err.message; }
+};
+$('pTextGo').onclick = async () => {
+  try { $('pNote').textContent = await addPlaylistText($('pText').value, 'Pasted playlist'); } catch (err) { $('pNote').textContent = err.message; }
+};
+$('pClear').onclick = () => {
+  lists = []; store.set('iptv-lists', lists);
+  channels = channels.filter(c => c.origin === 'iptv-org' ? true : (index.delete(c.id), false));
+  fillFilters(); render(); $('pNote').textContent = 'Added playlists removed. Streams merged into built-in channels return after a reload.';
+};
+$('eGo').onclick = () => { const u = $('eUrl').value.trim(); if (u) loadEpg(u); };
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); }
+});
+/* ---------- themes, pages, share, watch party ---------- */
+const DONATE_URL = ''; // paste your Buy Me a Coffee, Ko-fi or PayPal link here
+const THEMES = [
+['Phosphor Green','crt','#04100a','#0a2014','#1c5a35','#b6ffcf','#5fa07a','#39ff88'],['Amber Terminal','crt','#120a02','#241404','#6b3f0c','#ffd9a0','#b88a4a','#ffb000'],
+['Wood Grain 1975','crt','#2b1a10','#3e2616','#6e4529','#f2e2c4','#b79a74','#e0902e'],['Test Card','crt','#0c1020','#161d38','#3a4780','#f4f0e6','#9aa6d6','#ffcf2e'],
+['Static Grey','crt','#141414','#222222','#444444','#e6e6e6','#999999','#cfcfcf'],['VHS Tracking','crt','#0b0614','#1a1030','#4a2f86','#efe6ff','#a590d6','#ff3fa4'],
+['Sepia Broadcast','crt','#1d160e','#2c2217','#5b4630','#f0e3cc','#a8977c','#d9a441'],['Colour Bars','crt','#101010','#1c1c24','#3b3b55','#ffffff','#a0a0c0','#00c2ff'],
+['Netflix Red','tv','#141414','#1f1f1f','#333333','#ffffff','#a3a3a3','#e50914'],['Midnight Cinema','tv','#0a0e1a','#121a2e','#26324f','#eef2ff','#8a97bd','#6c8cff'],
+['Prime Blue','tv','#0f171e','#1a242f','#2e3d4d','#ffffff','#8197a4','#00a8e1'],['Royal Night','tv','#0b1030','#131b4a','#2b3a8c','#f2f4ff','#9aa6e0','#4f7cff'],
+['OLED Black','tv','#000000','#0d0d0d','#222222','#f5f5f5','#8a8a8a','#ff3b30'],['Sunset Stream','tv','#1a0d1f','#2a1430','#5a2a5e','#fff1f4','#c79bb0','#ff7a45'],
+['Neon Arcade','tv','#07070f','#11112a','#2d2d7a','#e8f1ff','#8c9cd9','#00f0ff'],['Forest Lounge','tv','#0b1511','#12241b','#2a4a3a','#e9fff3','#86b09a','#2ee59d'],
+['Material You Purple','md','#1c1b1f','#2b2930','#49454f','#e6e0e9','#cac4d0','#d0bcff'],['Pixel Teal','md','#0e1514','#1a2625','#3f4948','#dae5e3','#9fb0ae','#4fd8d0'],
+['Dynamic Green','md','#10140f','#1c231b','#414941','#e1e4da','#a8b0a2','#9cd67d'],['Android Dark','md','#121212','#1e1e1e','#383838','#e8eaed','#9aa0a6','#3ddc84'],
+['Material Light','md','#fdf8fd','#f3edf7','#cac4d0','#1d1b20','#625b71','#6750a4'],['Coral Tonal','md','#201a19','#2d2423','#534341','#f1dedc','#c2aca9','#ffb4a8'],
+['Ocean Blue','md','#0f1417','#192126','#3b4a53','#dde3ea','#9fb0bd','#8ecdf0'],
+['iOS Light','ios','#f2f2f7','#ffffff','#d1d1d6','#1c1c1e','#6e6e73','#007aff'],['iOS Dark','ios','#000000','#1c1c1e','#38383a','#ffffff','#98989f','#0a84ff'],
+['Midnight Blue','ios','#0a1224','#14203a','#2a3a5c','#f2f5ff','#93a1c4','#64d2ff'],['Rose Gold','ios','#fbf1f0','#ffffff','#ecd5d2','#3a2523','#8a6c68','#e0766a'],
+['Graphite','ios','#1b1c1e','#28292c','#46474b','#f0f0f2','#9a9aa0','#ff9f0a'],['Mint','ios','#eef8f4','#ffffff','#cfe8de','#14332a','#5f8579','#30b88a'],
+['Sunrise','ios','#fff6ec','#ffffff','#f3dcc0','#3b2410','#8d6f50','#ff6b35']];
+const GROUPS = { crt: 'Analog TV', tv: 'Modern TV', md: 'Android', ios: 'iOS' };
+function applyTheme(n) {
+  const t = THEMES.find(x => x[0] === n) || THEMES[8], r = document.documentElement.style;
+  ['bg', 'panel', 'line', 'ink', 'dim', 'accent'].forEach((k, i) => r.setProperty('--' + k, t[2 + i]));
+  r.setProperty('--amber', t[7]); r.setProperty('color-scheme', 'normal');
+  document.body.dataset.skin = t[1]; store.set('iptv-theme', t[0]);
+  document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-pressed', b.dataset.n === t[0]));
+}
+(function () {
+  const g = $('thGrid');
+  Object.entries(GROUPS).forEach(([k, label]) => {
+    const h = document.createElement('h3'), w = document.createElement('div'); h.textContent = label; w.className = 'thw'; g.append(h, w);
+    THEMES.filter(t => t[1] === k).forEach(t => {
+      const b = document.createElement('button'), i = document.createElement('i');
+      b.className = 'th'; b.dataset.n = t[0]; b.style.cssText = 'background:' + t[2] + ';color:' + t[5] + ';border-color:' + t[4];
+      i.style.background = t[7]; b.append(i, t[0]); b.onclick = () => applyTheme(t[0]); w.append(b);
+    });
+  });
+  applyTheme(store.get('iptv-theme', 'Netflix Red'));
+})();
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+function openPg(t) {
+  document.querySelectorAll('#pgTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  document.querySelectorAll('#pg [data-p]').forEach(s => s.hidden = s.dataset.p !== t);
+  const c = $('coffeeBtn'); if (DONATE_URL) c.href = DONATE_URL; else { c.removeAttribute('href'); $('coffeeNote').textContent = 'The donation link has not been set yet.'; }
+  if (!$('pg').open) $('pg').showModal();
+}
+document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => openPg(b.dataset.pg));
+document.querySelectorAll('#pgTabs button').forEach(b => b.onclick = () => openPg(b.dataset.t));
+$('nTheme').onclick = () => $('thDlg').showModal();
+$('bShare').onclick = async () => {
+  const url = location.href;
+  try { if (navigator.share) await navigator.share({ title: current ? current.name : 'Channel Surf', url }); else { await navigator.clipboard.writeText(url); setStatus('Link copied', 'ok'); } }
+  catch (e) { setStatus('Could not share', 'bad'); }
+};
+
+let peer = null, conns = [], party = null, pend = null, applying = false;
+const nick = 'Guest' + Math.floor(1000 + Math.random() * 9000);
+function bcast(m, except) { conns.forEach(c => c !== except && c.open && c.send(m)); }
+function chatLine(who, text) { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = who + ': '; p.append(b, text); $('chat').append(p); $('chat').scrollTop = 1e6; }
+function onData(m, from) {
+  if (party === 'host') bcast(m, from);
+  if (m.t === 'ch') { if (index.has(m.id)) play(index.get(m.id), m.i, true); else pend = m; }
+  else if (m.t === 'ctl') { applying = true; m.p ? v.play().catch(() => {}) : v.pause(); setTimeout(() => applying = false, 400); }
+  else if (m.t === 'chat') chatLine(m.n, m.x);
+}
+function wire(c) {
+  conns.push(c);
+  c.on('data', m => onData(m, c));
+  c.on('open', () => { $('pStat').textContent = conns.length + ' connected'; if (current) c.send({ t: 'ch', id: current.id, i: srcIdx }); });
+  c.on('close', () => { conns = conns.filter(x => x !== c); $('pStat').textContent = conns.length + ' connected'; });
+}
+function newPeer(cb) {
+  if (!window.Peer) { $('pStat').textContent = 'The party service could not load. Check your connection.'; return; }
+  peer = new Peer(); peer.on('error', e => { $('pStat').textContent = 'Party error: ' + e.type; });
+  peer.on('open', cb); peer.on('connection', c => { wire(c); });
+}
+function startParty() {
+  $('pStat').textContent = 'Creating room…';
+  newPeer(id => {
+    party = 'host'; const base = location.href.split('#')[0].split('?')[0];
+    $('pLink').value = base + '?room=' + id + (current ? '#' + encodeURIComponent(current.id) : '');
+    $('pStat').textContent = 'Room ready. Send the link to your friends.'; chatLine('Room', 'Started. You are the host.');
+  });
+}
+function joinParty(id) {
+  $('pStat').textContent = 'Joining…';
+  newPeer(() => { party = 'guest'; wire(peer.connect(id.trim(), { reliable: true })); chatLine('Room', 'Joined room ' + id.trim()); });
+}
+$('nParty').onclick = () => $('partyDlg').showModal();
+$('pStart').onclick = startParty;
+$('pJoinGo').onclick = () => { if ($('pJoin').value.trim()) joinParty($('pJoin').value); };
+$('pCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pLink').value); $('pStat').textContent = 'Link copied'; } catch (e) { $('pLink').select(); } };
+const sendChat = () => { const x = $('chatIn').value.trim(); if (!x) return; chatLine('You', x); bcast({ t: 'chat', n: nick, x }); $('chatIn').value = ''; };
+$('chatGo').onclick = sendChat; $('chatIn').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
+v.addEventListener('play', () => { if (party && !applying) bcast({ t: 'ctl', p: 1 }); });
+v.addEventListener('pause', () => { if (party && !applying) bcast({ t: 'ctl', p: 0 }); });
+const room = new URLSearchParams(location.search).get('room');
+if (room) { $('partyDlg').addEventListener('toggle', () => {}); joinParty(room); }
+
+/* ---------- landing, dashboard, links, repos ---------- */
+let ui = store.get('iptv-ui', 'advanced');
+function setUi(u) { ui = u; document.body.dataset.ui = u; store.set('iptv-ui', u); $('nUi').textContent = u === 'simple' ? 'Advanced view' : 'Simple view'; }
+function setView(w) { document.body.dataset.view = w; if (w === 'home') renderDash(); }
+$('nHome').onclick = () => setView('home');
+$('logoHome').onclick = e => { e.preventDefault(); setView('home'); };
+$('nUi').onclick = () => setUi(ui === 'simple' ? 'advanced' : 'simple');
+document.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => { setUi(b.dataset.enter); const l = $('land'); l.classList.add('out'); setTimeout(() => l.remove(), 650); });
+document.addEventListener('keydown', e => { const l = $('land'); if (l && e.key === 'Escape') { l.classList.add('out'); setTimeout(() => l.remove(), 650); } });
+
+function card(img, title, sub, fn) {
+  const b = document.createElement('button'); b.className = 'card';
+  const t = document.createElement('div'); t.className = 'thumb';
+  if (img) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = img; i.onerror = () => { i.remove(); t.textContent = initials(title); }; t.append(i); } else t.textContent = initials(title);
+  const n = document.createElement('div'); n.className = 'nm'; n.textContent = title; b.append(t, n);
+  if (sub) { const x = document.createElement('div'); x.className = 'sub'; x.textContent = sub; b.append(x); }
+  b.onclick = fn; return b;
+}
+function fillRow(id, cards, empty) {
+  const r = $(id); r.textContent = '';
+  if (!cards.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = empty; r.append(p); } else r.append(...cards);
+}
+function renderDash() {
+  const ok = c => adultOn || !c.nsfw;
+  fillRow('rFav', channels.filter(c => favs.has(c.id) && ok(c)).slice(0, 30).map(c => card(c.logo, c.name, '', () => play(c))), 'Tap ★ on a channel to pin it here.');
+  fillRow('rTop', channels.filter(c => c.logo && ok(c)).sort((a, b) => b.streams.length - a.streams.length).slice(0, 30).map(c => card(c.logo, c.name, c.streams.length + ' streams', () => play(c))), 'Loading channels…');
+}
+async function loadMovies() {
+  const col = $('mCol').value, q = $('mQ').value.trim().replace(/["():\\]/g, ' ');
+  fillRow('rMov', [], 'Loading movies…');
+  try {
+    const qs = 'collection:' + col + ' AND mediatype:movies' + (q ? ' AND title:(' + q + ')' : '');
+    const d = await (await fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent(qs) + '&fl[]=identifier&fl[]=title&fl[]=year&rows=30&output=json&sort[]=downloads+desc')).json();
+    fillRow('rMov', d.response.docs.filter(m => adultOn || !ADULT_RE.test(m.title || '')).map(m => card('https://archive.org/services/img/' + m.identifier, m.title || m.identifier, m.year || '', () => openMovie(m.identifier, m.title))), 'No movies found. Try other words.');
+  } catch (e) { fillRow('rMov', [], 'Could not load movies. Check your connection.'); }
+}
+async function openMovie(id, title) {
+  try {
+    const d = await (await fetch('https://archive.org/metadata/' + id)).json();
+    const f = (d.files || []).filter(x => /\.(mp4|m4v|webm|ogv|mp3|ogg|m4a)$/i.test(x.name)).sort((a, b) => (/\.mp4$/i.test(a.name) ? 0 : 1) - (/\.mp4$/i.test(b.name) ? 0 : 1))[0];
+    if (!f) throw 0;
+    playLink('https://archive.org/download/' + id + '/' + f.name.split('/').map(encodeURIComponent).join('/'), title);
+  } catch (e) { fillRow('rMov', [], 'That film has no playable video file. Pick another.'); setTimeout(loadMovies, 2500); }
+}
+$('mCol').onchange = loadMovies; $('mQ').onkeydown = e => { if (e.key === 'Enter') loadMovies(); };
+
+let feeds = store.get('iptv-feeds', []);
+const KINDS = {
+  yt: ['YouTube channel ID (UC…)', x => 'https://www.youtube.com/feeds/videos.xml?channel_id=' + x],
+  mast: ['Mastodon @user@server', x => { const m = /^@?([^@\s]+)@(\S+)$/.exec(x); return m ? 'https://' + m[2] + '/@' + m[1] + '.rss' : ''; }],
+  bsky: ['Bluesky handle', x => 'https://bsky.app/profile/' + x.replace(/^@/, '') + '/rss'],
+  reddit: ['Reddit community', x => 'https://www.reddit.com/r/' + x.replace(/^\/?r\//, '') + '/.rss'],
+  rss: ['Any RSS or Atom URL', x => x]
+};
+Object.entries(KINDS).forEach(([k, a]) => $('fKind').add(new Option(a[0], k)));
+$('fAdd').onclick = () => {
+  const k = $('fKind').value, val = $('fVal').value.trim(), url = val && KINDS[k][1](val);
+  if (!url || !/^https?:/.test(url)) { $('fNote2').textContent = 'Check the account name and try again.'; return; }
+  feeds.push({ k, val, url }); store.set('iptv-feeds', feeds); $('fVal').value = ''; $('fNote2').textContent = ''; renderFeeds();
+};
+function parseFeed(t, f) {
+  const d = new DOMParser().parseFromString(t, 'text/xml'); if (d.querySelector('parsererror')) throw 0;
+  const tx = (e, q) => { const n = e.querySelector(q); return n ? n.textContent.trim() : ''; };
+  return [...d.querySelectorAll('item,entry')].map(e => {
+    const l = e.querySelector('link'), m = e.getElementsByTagName('media:thumbnail')[0], en = e.querySelector('enclosure');
+    const mt = en && /^(video|audio)/.test(en.getAttribute('type') || '') ? en.getAttribute('url') : '';
+    return { title: tx(e, 'title') || tx(e, 'description').slice(0, 100), link: l && (l.getAttribute('href') || l.textContent.trim()),
+      date: Date.parse(tx(e, 'pubDate') || tx(e, 'published') || tx(e, 'updated')) || 0,
+      img: m ? (m.getAttribute('url') || '') : (en && /^image/.test(en.getAttribute('type') || '') ? en.getAttribute('url') : ''), media: mt, src: f.val };
+  });
+}
+async function getFeed(f) {
+  try { const r = await fetch(f.url); if (!r.ok) throw 0; return parseFeed(await r.text(), f); } catch (e) {}
+  try {
+    const j = await (await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url))).json();
+    if (j.status !== 'ok') throw 0;
+    return j.items.map(i => ({ title: i.title, link: i.link, date: Date.parse(i.pubDate) || 0, img: i.thumbnail || '', src: f.val, media: (i.enclosure && /^(video|audio)/.test(i.enclosure.type || '')) ? i.enclosure.link : '' }));
+  } catch (e) { return null; }
+}
+let feedItems = [], feedHide = new Set();
+function chipRow() {
+  const c = $('fChips'); c.textContent = '';
+  feeds.forEach((f, i) => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = f.val; b.title = 'Show or hide this account'; b.setAttribute('aria-pressed', !feedHide.has(f.val));
+    b.onclick = () => { feedHide.has(f.val) ? feedHide.delete(f.val) : feedHide.add(f.val); chipRow(); drawFeed(); };
+    const x = document.createElement('button'); x.className = 'btn adv'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + f.val);
+    x.onclick = () => { feeds.splice(i, 1); store.set('iptv-feeds', feeds); renderFeeds(); };
+    c.append(b, x);
+  });
+}
+function playable(it) { return it.media || socialEmbed(it.link) || /youtu\.?be|vimeo\.com/.test(it.link); }
+function drawFeed() {
+  const g = $('fGrid'); g.textContent = ''; const q = $('fSearch').value.toLowerCase();
+  const list = feedItems.filter(x => !feedHide.has(x.src) && (!q || (x.title || '').toLowerCase().includes(q)));
+  if (!list.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = feeds.length ? 'No posts to show.' : 'No accounts added yet. Use Advanced view to add public accounts.'; g.append(p); return; }
+  list.slice(0, 60).forEach(it => {
+    const c = document.createElement('div'); c.className = 'fc';
+    if (it.img && /^https?:/.test(it.img)) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = it.img; i.onerror = () => i.remove(); c.append(i); }
+    const d = document.createElement('div'), a = document.createElement('a'), m = document.createElement('div');
+    a.href = it.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = it.title || 'Untitled';
+    m.className = 's'; m.textContent = it.src + (it.date ? ' · ' + new Date(it.date).toLocaleDateString() : '');
+    d.append(a, m);
+    if (playable(it)) { const b = document.createElement('button'); b.className = 'btn'; b.style.marginTop = '8px'; b.textContent = '▶ Play'; b.onclick = () => playLink(it.media || it.link, it.title); d.append(b); }
+    c.append(d); g.append(c);
+  });
+}
+async function renderFeeds() {
+  chipRow();
+  if (!feeds.length) { feedItems = []; $('fNote2').textContent = ''; return drawFeed(); }
+  $('fNote2').textContent = 'Refreshing…';
+  const res = await Promise.all(feeds.map(getFeed)), bad = feeds.filter((f, i) => !res[i]).map(f => f.val);
+  $('fNote2').textContent = bad.length ? 'Could not load: ' + bad.join(', ') + '. The feed may be private or unavailable.' : 'Updated ' + new Date().toLocaleTimeString();
+  feedItems = res.flat().filter(x => x && x.link && /^https?:/.test(x.link)).sort((a, b) => b.date - a.date);
+  drawFeed();
+}
+async function playLink(raw, title, toQueue) {
+  let url = (raw || '').trim(); const note = $('oNote'); if (!url) return;
+  const gm = /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(url);
+  if (gm) { $('openDlg').close(); $('gIn').value = gm[1] + '/' + gm[2]; $('dlg').showModal(); return addRepo(); }
+  const gb = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/.exec(url);
+  if (gb) url = 'https://raw.githubusercontent.com/' + gb[1] + '/' + gb[2] + '/' + gb[3];
+  const yt = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url), vm = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url);
+  let st = { url, quality: '', title: '' }; const se = socialEmbed(url);
+  if (yt) st = { url: 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1', embed: true };
+  else if (vm) st = { url: 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1', embed: true };
+  else if (/\.m3u(\?|$)/i.test(url)) { note.textContent = 'Reading playlist…'; note.textContent = await addPlaylistUrl(url, true); return; }
+  else if (/^blob:/.test(url)) st.native = true;
+  if (se) st = se;
+  let name = title; if (!name) { try { name = new URL(url).hostname; } catch (e) { name = 'Link'; } }
+  $('openDlg').close();
+  const lc = linkCh(st, name, url); if (toQueue) addQ(lc); else play(lc);
+}
+$('nOpen').onclick = () => $('openDlg').showModal();
+$('oGo').onclick = () => playLink($('oUrl').value);
+$('oUrl').onkeydown = e => { if (e.key === 'Enter') playLink($('oUrl').value); };
+$('oFile').onchange = e => { const f = e.target.files[0]; if (f) playLink(URL.createObjectURL(f), f.name); };
+
+async function addRepo() {
+  const note = $('gNote'), m = /(?:github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[\/#?].*)?$/.exec($('gIn').value.trim());
+  if (!m) { note.textContent = 'Enter owner/repo or a GitHub link.'; return; }
+  note.textContent = 'Scanning…';
+  try {
+    const r = await gh('/repos/' + m[1] + '/' + m[2]);
+    const t = await gh('/repos/' + r.full_name + '/git/trees/' + encodeURIComponent(r.default_branch) + '?recursive=1');
+    const f = t.tree.filter(x => x.type === 'blob' && /\.m3u8?$/i.test(x.path) && (x.size || 0) < 8e6).slice(0, 20);
+    if (!f.length) { note.textContent = 'No playlist files found in ' + r.full_name + '.'; return; }
+    let n = 0;
+    for (const x of f) {
+      const msg = await addPlaylistUrl('https://raw.githubusercontent.com/' + r.full_name + '/' + r.default_branch + '/' + x.path.split('/').map(encodeURIComponent).join('/'), true);
+      if (/new\./.test(msg)) n++; note.textContent = 'Adding… ' + n + ' of ' + f.length;
+    }
+    note.textContent = 'Done: ' + n + ' of ' + f.length + ' playlists from ' + r.full_name + ' added.'; renderDash();
+  } catch (e) { note.textContent = e.message || 'Could not read that repository.'; }
+}
+$('gGo').onclick = addRepo; $('gIn').onkeydown = e => { if (e.key === 'Enter') addRepo(); };
+
+/* ---------- player page, search, guide ---------- */
+function socialEmbed(u) {
+  let m;
+  if ((m = /(?:x|twitter)\.com\/\w+\/status\/(\d+)/.exec(u))) return { url: 'https://platform.twitter.com/embed/Tweet.html?id=' + m[1], embed: true };
+  if ((m = /instagram\.com\/(p|reel|tv)\/([\w-]+)/.exec(u))) return { url: 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/embed', embed: true };
+  if ((m = /t\.me\/(?:s\/)?(\w+)\/(\d+)/.exec(u))) return { url: 'https://t.me/' + m[1] + '/' + m[2] + '?embed=1&mode=tme', embed: true };
+  return null;
+}
+function linkCh(st, name, url) { return { id: 'link:' + (url || st.url), name, logo: '', country: '', categories: [], nsfw: false, origin: 'link', streams: [st], _k: '' }; }
+let queue = [];
+function addQ(c) { queue.push(c); renderQ(); }
+function renderQ() {
+  const q = $('queue'); q.textContent = ''; q.hidden = !queue.length;
+  queue.forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = (current && current.id === c.id ? '▶ ' : '') + c.name; b.onclick = () => play(c);
+    const x = document.createElement('button'); x.className = 'btn'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + c.name); x.onclick = () => { queue.splice(i, 1); renderQ(); };
+    q.append(b, x);
+  });
+}
+function step(d) {
+  const inQ = queue.length && current && queue.some(c => c.id === current.id), list = inQ ? queue : filtered();
+  if (!list.length) return;
+  let i = list.findIndex(c => current && c.id === current.id); i = (i + d + list.length) % list.length; play(list[i]);
+}
+$('mPrev').onclick = () => step(-1); $('mNext').onclick = () => step(1);
+$('mPlay').onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
+$('mBack').onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
+$('mFwd').onclick = () => { try { v.currentTime += 10; } catch (e) {} };
+$('mSpeed').onchange = e => { v.playbackRate = +e.target.value; };
+v.addEventListener('loadedmetadata', () => { v.playbackRate = +$('mSpeed').value; });
+$('mLoop').onclick = e => { v.loop = !v.loop; e.currentTarget.setAttribute('aria-pressed', v.loop); };
+v.addEventListener('ended', () => { if (queue.length && current && queue.some(c => c.id === current.id)) step(1); });
+$('nPlayer').onclick = () => setView('watch');
+function refreshTracks() {
+  const sel = $('mTracks'); sel.length = 1; sel.value = '-1';
+  [...v.textTracks].filter(t => /subtitles|captions/.test(t.kind)).forEach((t, i) => { sel.add(new Option(t.label || t.language || 'Track ' + (i + 1), i)); if (t.mode === 'showing') sel.value = i; });
+}
+v.textTracks.addEventListener('addtrack', refreshTracks);
+$('mTracks').onchange = e => { [...v.textTracks].filter(t => /subtitles|captions/.test(t.kind)).forEach((t, i) => { t.mode = String(i) === e.target.value ? 'showing' : 'disabled'; }); };
+$('mSub').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let t = (await f.text()).replace(/\r/g, '');
+  if (!/^\uFEFF?WEBVTT/.test(t.trim())) t = 'WEBVTT\n\n' + t.replace(/(\d+:\d+:\d+),(\d+)/g, '$1.$2');
+  const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.label = f.name; tr.src = URL.createObjectURL(new Blob([t], { type: 'text/vtt' })); v.append(tr);
+  setTimeout(() => { [...v.textTracks].forEach(x => { x.mode = 'disabled'; }); tr.track.mode = 'showing'; refreshTracks(); }, 150);
+};
+$('mAdd').onchange = e => {
+  [...e.target.files].forEach(f => addQ(linkCh({ url: URL.createObjectURL(f), native: true, quality: '', title: '' }, f.name)));
+  if (queue.length && !current) play(queue[0]);
+  setView('watch');
+};
+$('oQ').onclick = () => { const u = $('oUrl').value.trim(); if (u) playLink(u, '', true); };
+document.addEventListener('keydown', e => {
+  if (document.body.dataset.view !== 'watch' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'k') $('mPlay').click(); else if (k === 'j') $('mBack').click(); else if (k === 'l') $('mFwd').click();
+  else if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen && v.requestFullscreen(); }
+  else if (k === 'm') v.muted = !v.muted; else if (k === 'n') step(1); else if (k === 'p') step(-1);
+});
+
+async function webSearch() {
+  const q = $('sQ').value.trim(), cat = $('sCat').value, ty = $('sType').value; if (!q && !cat) return;
+  fillRow('rSearch', [], 'Searching…');
+  const safeT = t => adultOn || !ADULT_RE.test(t || ''), out = [], lq = q.toLowerCase();
+  channels.filter(c => (adultOn || !c.nsfw) && (!lq || c._k.includes(lq)) && (!cat || c.categories.some(x => (cats.get(x) || x).toLowerCase().includes(cat.split(' ')[0]))))
+    .slice(0, 12).forEach(c => out.push(card(c.logo, c.name, 'Channel', () => play(c))));
+  const mt = ty || '(movies OR audio)', jobs = [];
+  const aq = (q ? '(' + q.replace(/["():]/g, ' ') + ') AND ' : '') + 'mediatype:' + mt + (cat ? ' AND subject:("' + cat + '")' : '');
+  jobs.push(fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent(aq) + '&fl[]=identifier&fl[]=title&fl[]=mediatype&rows=24&output=json&sort[]=downloads+desc')
+    .then(r => r.json()).then(d => d.response.docs.filter(m => safeT(m.title)).forEach(m => out.push(card('https://archive.org/services/img/' + m.identifier, m.title || m.identifier, m.mediatype === 'audio' ? 'Audio' : 'Video', () => openMovie(m.identifier, m.title))))).catch(() => {}));
+  if (q && ty !== 'audio') jobs.push(fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=' + encodeURIComponent('filetype:video ' + q) + '&prop=imageinfo&iiprop=url|mime&iiurlwidth=300&format=json&origin=*')
+    .then(r => r.json()).then(d => Object.values((d.query || {}).pages || {}).forEach(p => { const i = (p.imageinfo || [])[0], n = p.title.replace(/^File:/, ''); if (i && safeT(n)) out.push(card(i.thumburl, n, 'Wikimedia', () => playLink(i.url, n))); })).catch(() => {}));
+  await Promise.all(jobs);
+  fillRow('rSearch', out, 'Nothing found. Try other words or another category.');
+}
+$('sGo').onclick = webSearch; $('sQ').onkeydown = e => { if (e.key === 'Enter') webSearch(); };
+$('sCat').onchange = webSearch;
+$('fSearch').oninput = drawFeed; $('fRefresh').onclick = renderFeeds;
+setInterval(() => { if (document.body.dataset.view === 'home' && feeds.length) renderFeeds(); }, 300000);
+$('nSafe').onclick = toggleAdult;
+
+let gItems = [], gsrc = store.get('iptv-guides', []);
+async function loadGuide() {
+  $('gList').textContent = 'Loading…'; gItems = [];
+  for (const u of ['https://raw.githubusercontent.com/iptv-org/awesome-iptv/HEAD/README.md', ...gsrc]) {
+    try {
+      const t = await (await fetch(u)).text(); let sec = 'General';
+      t.split('\n').forEach(l => {
+        const h = /^#{2,4}\s+(.+)/.exec(l); if (h) { sec = h[1].replace(/[#*`\[\]]/g, '').replace(/\(.*?\)/g, '').trim(); return; }
+        const m = /\[([^\]]+)\]\((https?:[^)\s]+)\)(.*)/.exec(l);
+        if (m) gItems.push({ sec, name: m[1], url: m[2], d: m[3].replace(/<[^>]+>|\[|\]|\([^)]*\)/g, '').replace(/^[\s\-–:]+/, '').slice(0, 120) });
+      });
+    } catch (e) {}
+  }
+  renderGuide();
+}
+function renderGuide() {
+  const q = $('gFilter').value.toLowerCase(), box = $('gList'); box.textContent = ''; let last = '';
+  const list = gItems.filter(i => !q || (i.name + ' ' + i.d + ' ' + i.sec).toLowerCase().includes(q)).slice(0, 300);
+  if (!list.length) { box.textContent = 'Nothing to show. Check your connection or try other words.'; return; }
+  list.forEach(i => {
+    if (i.sec !== last) { const h = document.createElement('h3'); h.textContent = i.sec; box.append(h); last = i.sec; }
+    const row = document.createElement('div'), t = document.createElement('div'), n = document.createElement('div'), d = document.createElement('div'); row.className = 'gi'; d.className = 'd';
+    n.textContent = i.name; d.textContent = i.d; t.append(n, d);
+    const repo = /github\.com\/([\w.-]+)\/([\w.-]+?)\/?$/.exec(i.url);
+    let act;
+    if (/\.m3u8?(\?|$)/i.test(i.url)) { act = document.createElement('button'); act.className = 'btn'; act.textContent = 'Add playlist'; act.onclick = async () => { act.textContent = 'Adding…'; act.textContent = /new\./.test(await addPlaylistUrl(i.url, true)) ? 'Added' : 'Not added'; }; }
+    else if (repo) { act = document.createElement('button'); act.className = 'btn'; act.textContent = 'Add repository'; act.onclick = async () => { act.textContent = 'Adding…'; $('gIn').value = repo[1] + '/' + repo[2]; await addRepo(); act.textContent = 'Done'; }; }
+    else { act = document.createElement('a'); act.className = 'btn'; act.textContent = 'Open'; act.href = i.url; act.target = '_blank'; act.rel = 'noopener noreferrer'; }
+    row.append(t, act); box.append(row);
+  });
+}
+$('nGuide').onclick = () => { $('guideDlg').showModal(); if (!gItems.length) loadGuide(); };
+$('gFilter').oninput = renderGuide;
+$('gAddGo').onclick = () => {
+  let u = $('gAdd').value.trim(), m = /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(u), b = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/.exec(u);
+  if (m) u = 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2] + '/HEAD/README.md'; else if (b) u = 'https://raw.githubusercontent.com/' + b[1] + '/' + b[2] + '/' + b[3];
+  if (!/^https?:/.test(u)) { $('gaNote').textContent = 'Enter a web link.'; return; }
+  if (!gsrc.includes(u)) { gsrc.push(u); store.set('iptv-guides', gsrc); }
+  $('gAdd').value = ''; $('gaNote').textContent = 'Added. Reloading the guide…'; loadGuide();
+};
+
+setUi(ui); setView('home'); renderDash(); loadMovies(); renderFeeds();
+syncAdult();
+load();
+</script>
+</body>
+</html>
