@@ -1,0 +1,3 @@
+Channel Surf – Netflix-style IPTV & media player
+
+Live TV from around the world, free movies, social feeds, and watch parties — all in one elegant browser-based player. Features 30 themes, recording, casting, EPG support, and a clean Simple/Advanced interface. Fully client-side.
