@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c0e1b">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-maskable-512.png">
 <title>Channel Surf – IPTV player</title>
-<meta name="description" content="Channel Surf is a Netflix-style IPTV and media player. Browse live TV channels by country and category, play streams, free movies, RSS feeds, and host watch parties. 30 themes.">
+<meta name="claude:search" content="Channel Surf is a Netflix-style IPTV and media player with a landing page and dashboard. Browse live TV channels by country and category, play streams, free movies and links, read RSS feeds, and host watch parties. It offers 30 themes inspired by analog TV, modern TV, Android and iOS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
   --bg:#10222e; --panel:#173041; --line:#27465c; --ink:#eaf1f4; --dim:#8fa8b6;
@@ -107,7 +111,7 @@ body{grid-template-rows:56px minmax(0,1fr);animation:fade .6s ease}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 nav{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:0 14px;background:linear-gradient(var(--bg),transparent);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.logo2{font:800 24px var(--display);color:var(--accent);margin-right:auto;letter-spacing:-.02em;white-space:nowrap;padding-right:12px;text-decoration:none;cursor:pointer}
+.logo2{font:800 24px var(--display);color:var(--accent);margin-right:auto;letter-spacing:-.02em;white-space:nowrap;padding-right:12px}
 nav .btn{border-color:transparent;white-space:nowrap}
 aside h1{display:none}
 .btn,.field,.ch,.now,.srcs button,dialog,.tabs button,.th{border-radius:var(--r)}
@@ -174,22 +178,65 @@ body[data-view=watch] #dash{display:none}
 .fc a{color:var(--ink);text-decoration:none;font-weight:500}
 .fc{color:var(--ink)}
 @media (max-width:800px){main.has .mbar{padding:6px 14px 2px}}
+
+/* ---- modern pass ---- */
+body{background-image:radial-gradient(60% 40% at 12% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent)}
+nav{position:relative;z-index:5;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.logo2{display:flex;align-items:center}.nlogo{height:34px;margin-right:8px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.catbar{display:flex;gap:6px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:none;color:var(--dim);border-radius:99px;padding:5px 12px;cursor:pointer;white-space:nowrap;font-size:13px;transition:all .15s}
+.chip:hover{color:var(--ink);transform:translateY(-1px)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.chips .chip{margin:2px}
+.catc{height:96px!important;width:150px;border-radius:var(--r);padding:12px!important;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.catc small{font-weight:400;opacity:.85}
+#dash section{animation:rise .55s ease backwards}#dash section:nth-child(2){animation-delay:.05s}#dash section:nth-child(3){animation-delay:.1s}#dash section:nth-child(4){animation-delay:.15s}
+.card:hover .thumb{box-shadow:0 10px 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+.thumb{transition:box-shadow .2s}
+.stage{box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s;z-index:90}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.logo3d{width:190px;margin:0 auto;perspective:900px}
+.logo3d img{width:100%;display:block;transform-style:preserve-3d;animation:spin3d 7s ease-in-out infinite;filter:drop-shadow(0 22px 28px rgba(0,0,0,.45))}
+.logo3d.sm{width:76px;margin:0;flex:none}
+@keyframes spin3d{0%,100%{transform:rotateY(-26deg) rotateX(8deg)}50%{transform:rotateY(26deg) rotateX(-4deg)}}
+.wide{width:min(780px,96vw)}
+.dhero{display:flex;gap:16px;align-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--bg));border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.dhero p{margin:2px 0 0}
+.ways{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.way{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--bg);animation:rise .4s ease backwards}
+.way h3{margin:0 0 4px!important}.way p{margin:2px 0!important}
+.det{margin-top:8px;font-weight:700;word-break:break-word;color:var(--ink)}.det a{color:var(--accent)}
+.reveal .cbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.cbox a{color:var(--accent);font-weight:700}
+body[data-skin=surf]{--r:18px}
+body[data-skin=glass]{--r:22px;background-image:radial-gradient(50% 40% at 10% 0%,color-mix(in srgb,var(--accent) 35%,transparent),transparent),radial-gradient(40% 40% at 100% 100%,color-mix(in srgb,var(--ink) 12%,transparent),transparent)}
+[data-skin=glass] aside,[data-skin=glass] nav,[data-skin=glass] dialog,[data-skin=glass] .now,[data-skin=glass] .fc,[data-skin=glass] .gi,[data-skin=glass] .way{backdrop-filter:blur(18px) saturate(1.4);background:color-mix(in srgb,var(--panel) 55%,transparent)}
+body[data-skin=brut]{--r:4px;background-image:none}
+[data-skin=brut] .btn,[data-skin=brut] .field,[data-skin=brut] .thumb,[data-skin=brut] .fc,[data-skin=brut] .now,[data-skin=brut] dialog,[data-skin=brut] .chip,[data-skin=brut] .way{border:2px solid var(--line)!important;box-shadow:3px 3px 0 var(--line)}
+body[data-skin=soft]{--r:24px;background-image:none}
+[data-skin=soft] .btn,[data-skin=soft] .field,[data-skin=soft] .fc,[data-skin=soft] .now,[data-skin=soft] .thumb,[data-skin=soft] dialog,[data-skin=soft] .chip,[data-skin=soft] .way{border-color:transparent!important;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+[data-ui=simple] #nInstall,[data-ui=simple] #nPrefs{display:none!important}
+@media (max-width:800px){.nlogo{height:28px}.catbar{padding:2px 14px 6px}.logo3d{width:150px}}
 </style>
 </head>
-<body data-view="home" data-ui="advanced">
+<body data-view="watch" data-ui="advanced">
 <nav>
-  <a href="#" class="logo2" id="logoHome">CHANNEL SURF</a>
+  <span class="logo2"><img src="logo.svg" alt="" class="nlogo">CHANNEL SURF</span>
   <button class="btn" id="nHome">Home</button>
   <button class="btn" id="nPlayer">Player</button>
   <button class="btn" id="nOpen">Play a link</button>
   <button class="btn" id="nGuide">Media guide</button>
   <button class="btn" id="nSafe" aria-pressed="false">Safe mode</button>
+  <button class="btn" id="nPrefs">For you</button>
+  <button class="btn" id="nShare">Share app</button>
+  <button class="btn" id="nInstall" hidden>Install app</button>
   <button class="btn" id="nUi">Simple view</button>
   <button class="btn" data-pg="how">How to</button>
   <button class="btn" data-pg="qa">Q&amp;A</button>
   <button class="btn" id="nParty">Watch party</button>
   <button class="btn" id="nTheme">Themes</button>
-  <button class="btn primary" data-pg="coffee">☕ Donate</button>
+  <button class="btn primary" id="nDon">☕ Donate</button>
 </nav>
 <div id="dash">
   <section><h2>Search</h2>
@@ -199,11 +246,8 @@ body[data-view=watch] #dash{display:none}
       <button class="btn primary" id="sGo">Search</button></div>
     <div class="rowx" id="rSearch"></div></section>
   <section><h2>Your favourites</h2><div class="rowx" id="rFav"></div></section>
-  <section><h2>Top channels</h2><div class="rowx" id="rTop"></div></section>
-  <section><div class="dtop"><h2>Free movies</h2>
-    <input id="mQ" class="field adv" style="width:160px" placeholder="Search movies" aria-label="Search movies">
-    <select id="mCol" class="field" style="width:auto" aria-label="Movie collection"><option value="feature_films">Feature films</option><option value="classic_tv">Classic TV</option><option value="SciFi_Horror">Sci-fi and horror</option><option value="prelinger">Vintage and educational</option></select></div>
-    <div class="rowx" id="rMov"></div><p class="sub">Public-domain and freely shared films from the Internet Archive.</p></section>
+  <section><h2>For you</h2><div class="rowx" id="rYou"></div><p class="sub"><button class="btn" id="dPrefs">Set my interests</button></p></section>
+  <section><h2>Browse by category</h2><div class="rowx" id="rCats"></div></section>
   <section><h2>Social feeds</h2>
     <div class="line"><input id="fSearch" class="field" placeholder="Search posts" aria-label="Search posts"><button class="btn" id="fRefresh">Refresh</button></div>
     <div class="chips" id="fChips"></div>
@@ -226,6 +270,7 @@ body[data-view=watch] #dash{display:none}
       <button id="bSet" class="btn" title="Playlists, guide and finder" aria-label="Sources and settings">⚙</button>
     </div>
   </div>
+  <div class="catbar" id="catbar" aria-label="Categories"></div>
   <div class="count" id="count">Loading channel list…</div>
   <ul id="list"></ul>
 </aside>
@@ -257,6 +302,7 @@ body[data-view=watch] #dash{display:none}
     </div>
     <div class="actions">
       <span class="status" id="status"></span>
+      <button class="btn" id="bShuf" title="Play a random channel">🎲 Shuffle</button>
       <button class="btn" id="bShare">Share</button>
       <button class="btn" id="bRec" aria-pressed="false">Record</button>
       <button class="btn" id="bSave" title="Download this channel as an .m3u file for VLC or other players">Save .m3u</button>
@@ -269,13 +315,46 @@ body[data-view=watch] #dash{display:none}
 </main>
 
 <div id="land"><div class="lbg"></div><div class="lin">
-  <div class="logo2" style="margin:0">CHANNEL SURF</div>
-  <div class="lh">Every channel.<br>One place.</div>
-  <p class="lp">Live TV from around the world, free movies and your favourite feeds, ready when you are.</p>
-  <div class="lcta"><button class="btn primary big" data-enter="simple">Simple view</button><button class="btn big" data-enter="advanced">Advanced view</button></div>
-  <p class="lsub">Simple keeps things clean. Advanced adds recording, casting, guides and playlists. You can switch any time.</p>
-  <div class="lfeat"><span>Live TV worldwide</span><span>Free movies</span><span>Social feeds</span><span>Watch parties</span></div>
+  <div class="logo3d"><img src="logo.svg" alt="Channel Surf logo"></div>
+  <div class="lh">Channel Surf</div>
+  <p class="lp">Finding something to watch…</p>
 </div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="prefDlg"><div class="dbody">
+  <div class="line" style="justify-content:space-between;align-items:center"><h2>Your interests</h2><button class="btn" data-close>Close</button></div>
+  <p>Pick what you like. It shapes the random start and your For you row, and stays on this device.</p>
+  <h3>Categories I like</h3><div class="chips" id="pfCats"></div>
+  <h3>Hide these categories</h3><div class="chips" id="pfHide"></div>
+  <h3>Countries</h3><select id="pfCountries" class="field" multiple size="7" aria-label="Countries"></select>
+  <div id="pfAdult" hidden><h3>Adult</h3><div class="sw"><input type="checkbox" id="pfAdultChk"><label for="pfAdultChk">Include adult channels in my picks and random start</label></div></div>
+  <div class="line" style="margin-top:16px"><button class="btn primary" id="pfSave">Save</button><button class="btn" id="pfReset">Reset</button></div>
+</div></dialog>
+
+<dialog id="iosDlg"><div class="dbody"><h2>Install on iPhone or iPad</h2><p style="font-size:15px;color:var(--ink)">Tap the Share button in Safari, then choose Add to Home Screen.</p><button class="btn primary" data-close>Got it</button></div></dialog>
+
+<dialog id="donDlg" class="wide"><div class="dbody">
+  <div class="line" style="justify-content:space-between;align-items:center"><h2>Support Channel Surf</h2><button class="btn" data-close>Close</button></div>
+  <div class="dhero"><div class="logo3d sm"><img src="logo.svg" alt=""></div><div><b>Keep it free and growing</b><p>No ads, no paywall. Your support pays for hosting and new features.</p></div></div>
+  <div class="tabs" id="donTabs" style="margin:12px 0"><button data-d="how" aria-pressed="true">How to give</button><button data-d="ways" aria-pressed="false">Ways to pay</button><button data-d="qa" aria-pressed="false">Q&amp;A</button></div>
+  <section data-dp="how"><ol>
+    <li><b>Choose an amount.</b> Any amount helps. R20, R50 and R100 are popular.</li>
+    <li><b>Pick a way to pay</b> under Ways to pay. Use the one your bank app already has.</li>
+    <li><b>Tap Show payment details</b> and send using the details and reference shown.</li>
+    <li><b>Keep your proof of payment.</b> Share Channel Surf with a friend if you can.</li></ol></section>
+  <section data-dp="ways" hidden>
+    <a class="btn primary" id="coffeeLink" target="_blank" rel="noopener noreferrer" hidden style="text-decoration:none">☕ Buy us a coffee (card or international)</a>
+    <div class="ways" id="ways"></div>
+    <div class="line" style="margin-top:12px"><button class="btn primary" id="payShow">Show payment details</button></div>
+    <p>App menus change over time, so names may differ a little in your banking app.</p></section>
+  <section data-dp="qa" hidden>
+    <details><summary>Is it safe?</summary><p>Payment details stay hidden until you ask. Only send money to details shown inside this app, and always add the reference.</p></details>
+    <details><summary>Do I get anything in return?</summary><p>You get our thanks and a better app. Channel Surf stays free for everyone.</p></details>
+    <details><summary>Can I get a refund?</summary><p>Donations are gifts, so please only give what you are comfortable with. Contact us if you paid by mistake.</p></details>
+    <details><summary>I have no banking app. What can I do?</summary><p>Share the app with a friend or family member. That helps as much as a donation.</p></details>
+    <details><summary>Which way is cheapest?</summary><p>Fees differ between banks and change over time. Check your own app before you confirm.</p></details>
+    <h3>Contact</h3><div class="reveal"><button class="btn" data-contact>Show contact details</button><div class="cbox" hidden></div></div></section>
+</div></dialog>
 
 <dialog id="guideDlg"><div class="dbody">
   <div class="line" style="justify-content:space-between;align-items:center"><h2>Media guide</h2><button class="btn" data-close>Close</button></div>
@@ -298,7 +377,7 @@ body[data-view=watch] #dash{display:none}
 
 <dialog id="pg"><div class="dbody">
   <div class="line" style="align-items:center"><div class="tabs" id="pgTabs" style="flex:1;margin:0">
-    <button data-t="how">How to</button><button data-t="qa">Q&amp;A</button><button data-t="coffee">Donate</button></div>
+    <button data-t="how">How to</button><button data-t="qa">Q&amp;A</button></div>
     <button class="btn" data-close>Close</button></div>
   <section data-p="how"><h2>How to use Channel Surf</h2><ol>
     <li><b>Pick a channel.</b> Search, or filter by country and category. Tap ★ to keep favourites.</li>
@@ -317,12 +396,9 @@ body[data-view=watch] #dash{display:none}
     <details><summary>Why is there no programme guide?</summary><p>You need an XMLTV link from a guide provider. Add it under ⚙.</p></details>
     <details><summary>How do I hide adult channels?</summary><p>Keep the 18+ switch off. It is off by default.</p></details>
     <details><summary>Does it work on phones and TVs?</summary><p>Yes, in any modern browser. Use Cast or AirPlay to send video to a TV.</p></details>
-    <details><summary>Where do the channels come from?</summary><p>From the public iptv-org database and playlists you add. We do not host any streams.</p></details></section>
-  <section data-p="coffee" hidden><h2>Buy us a coffee ☕</h2>
-    <p style="font-size:15px">Channel Surf is free. If it saves you time, a coffee helps keep it running and growing.</p>
-    <div class="line"><a class="btn primary" id="coffeeBtn" target="_blank" rel="noopener" style="text-decoration:none">Buy us a coffee</a></div>
-    <div class="note" id="coffeeNote"></div>
-    <p>No money to spare? Sharing the app with a friend helps just as much.</p></section>
+    <details><summary>Where do the channels come from?</summary><p>From the public iptv-org database and playlists you add. We do not host any streams.</p></details>
+    <h3>Contact</h3><div class="reveal"><button class="btn" data-contact>Show contact details</button><div class="cbox" hidden></div></div></section>
+  </section>
 </div></dialog>
 
 <dialog id="thDlg"><div class="dbody">
@@ -430,6 +506,8 @@ async function load() {
     const hash = decodeURIComponent(location.hash.slice(1));
     if (index.has(hash)) play(index.get(hash));
     if (pend && index.has(pend.id)) { play(index.get(pend.id), pend.i, true); pend = null; }
+    if (!current) playRandom();
+    buildCatbar(); renderDash();
   } catch (e) {
     $('count').textContent = 'Could not load the channel list: ' + e.message + '. Check your connection and reload.';
   }
@@ -517,13 +595,13 @@ function fillFilters() {
   const uc = new Set(channels.flatMap(c => c.categories));
   [...uc].filter(id => cats.has(id)).sort((a, b) => cats.get(a).localeCompare(cats.get(b)))
     .forEach(id => ca.add(new Option(cats.get(id), id)));
-  cs.value = cv; ca.value = av;
+  cs.value = cv; ca.value = av; buildCatbar();
 }
 
 function filtered() {
   const q = $('q').value.trim().toLowerCase(), co = $('country').value, ca = $('cat').value;
   const onlyFav = $('tFav').getAttribute('aria-pressed') === 'true';
-  return channels.filter(c => (adultOn || !c.nsfw) && (!onlyFav || favs.has(c.id))
+  return channels.filter(c => (adultOn || !c.nsfw) && !isHid(c) && (!onlyFav || favs.has(c.id))
     && (!co || (co === '_' ? !c.country : c.country === co))
     && (!ca || c.categories.includes(ca)) && (!q || c._k.includes(q)));
 }
@@ -582,6 +660,7 @@ function render() {
 /* ---------- playback ---------- */
 function play(c, idx = 0, remote) {
   if (typeof stopRec === 'function') stopRec();
+  autoRandom = false;
   if (party && !remote) bcast({ t: 'ch', id: c.id, i: idx });
   current = c; srcIdx = idx;
   if (!c.id.startsWith('link:')) location.hash = encodeURIComponent(c.id);
@@ -629,14 +708,13 @@ function loadStream() {
   const ok = () => { setMsg(''); setStatus('Live' + (s.quality ? ' · ' + s.quality : ''), 'ok'); };
   const isHls = (/\.m3u8(\?|$)/i.test(s.url) || !/\.(mp4|m4v|webm|mkv|ogg|ogv|oga|mp3|m4a|aac|flac|wav|ts)(\?|$)/i.test(s.url)) && !s.native;
   if (isHls && window.Hls && Hls.isSupported()) {
-    hls = new Hls({ lowLatencyMode: true, maxBufferLength: 30, enableWorker: true });
+    hls = new Hls({ lowLatencyMode: true, maxBufferLength: 20 });
     hls.loadSource(s.url); hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
     hls.on(Hls.Events.FRAG_LOADED, ok);
     hls.on(Hls.Events.ERROR, (_, d) => {
       if (!d.fatal) return;
       if (d.type === Hls.ErrorTypes.MEDIA_ERROR) { hls.recoverMediaError(); return; }
-      if (d.type === Hls.ErrorTypes.NETWORK_ERROR) { hls.startLoad(); return; }
       fail(d.type === Hls.ErrorTypes.NETWORK_ERROR ? 'The stream is offline or its server does not allow browser playback.' : 'The stream could not be played.');
     });
   } else {
@@ -653,6 +731,7 @@ function fail(reason) {
     srcIdx = next; renderSrcs(); setMsg('Trying another stream…', 'Stream ' + (next + 1) + ' of ' + current.streams.length);
     setTimeout(loadStream, 400); return;
   }
+  if (autoRandom && autoTries++ < 6) return setTimeout(playRandom, 300);
   setMsg('Can\u2019t play this channel', reason + ' Pick another channel.');
 }
 
@@ -674,22 +753,12 @@ $('bCast').onclick = async () => {
   if (!current) return setStatus('Pick a channel first', 'bad');
   try {
     if (v.remote) {
+      // casting needs a direct URL on the element, not a hls.js buffer
       if (hls) { hls.destroy(); hls = null; v.src = current.streams[srcIdx].url; }
       await v.remote.prompt();
     } else v.webkitShowPlaybackTargetPicker();
   } catch (e) { setStatus('No cast device chosen', 'bad'); }
 };
-
-/* Persist volume & muted */
-try {
-  const savedVol = store.get('iptv-vol', null);
-  if (savedVol !== null && typeof savedVol === 'number') v.volume = Math.max(0, Math.min(1, savedVol));
-  v.muted = !!store.get('iptv-muted', false);
-} catch (e) {}
-v.addEventListener('volumechange', () => {
-  store.set('iptv-vol', v.volume);
-  store.set('iptv-muted', v.muted);
-});
 
 /* ---------- downloads ---------- */
 function download(blob, name) {
@@ -823,6 +892,7 @@ setInterval(() => { if (current) renderEpg(); }, 30000);
 /* ---------- web finder (GitHub) ---------- */
 function openFinder(q) { $('fq').value = q || ''; $('dlg').showModal(); if (q) ghSearch(q); }
 async function autoFind(q) {
+  // quiet background step: bring in the Free-TV playlist once so the search has more to match
   if (!lists.includes(FREETV)) { await addPlaylistUrl(FREETV, true); }
 }
 async function gh(path) {
@@ -876,12 +946,12 @@ async function scanRepo(r, box, btn) {
 /* ---------- wiring ---------- */
 let tm;
 $('q').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { shown = PAGE; render(); }, 150); };
-$('country').onchange = $('cat').onchange = () => { shown = PAGE; render(); };
+$('country').onchange = $('cat').onchange = () => { shown = PAGE; render(); buildCatbar(); };
 [['tAll', 'false'], ['tFav', 'true']].forEach(([id, fav]) => $(id).onclick = () => {
   $('tAll').setAttribute('aria-pressed', fav === 'false'); $('tFav').setAttribute('aria-pressed', fav === 'true'); shown = PAGE; render();
 });
 function syncAdult() {
-  $('bAdult').textContent = adultOn ? '18+ on' : '18+ off'; $('nSafe').textContent = adultOn ? '18+ on' : 'Safe mode'; $('nSafe').setAttribute('aria-pressed', adultOn);
+  $('bAdult').textContent = adultOn ? '18+ on' : '18+ off'; $('nSafe').textContent = adultOn ? '18+ on' : 'Safe mode'; $('nSafe').setAttribute('aria-pressed', adultOn); buildCatbar();
   $('bAdult').setAttribute('aria-pressed', adultOn); $('adultChk').checked = adultOn;
   store.set('iptv-adult', adultOn); shown = PAGE; render();
 }
@@ -930,8 +1000,20 @@ const THEMES = [
 ['iOS Light','ios','#f2f2f7','#ffffff','#d1d1d6','#1c1c1e','#6e6e73','#007aff'],['iOS Dark','ios','#000000','#1c1c1e','#38383a','#ffffff','#98989f','#0a84ff'],
 ['Midnight Blue','ios','#0a1224','#14203a','#2a3a5c','#f2f5ff','#93a1c4','#64d2ff'],['Rose Gold','ios','#fbf1f0','#ffffff','#ecd5d2','#3a2523','#8a6c68','#e0766a'],
 ['Graphite','ios','#1b1c1e','#28292c','#46474b','#f0f0f2','#9a9aa0','#ff9f0a'],['Mint','ios','#eef8f4','#ffffff','#cfe8de','#14332a','#5f8579','#30b88a'],
-['Sunrise','ios','#fff6ec','#ffffff','#f3dcc0','#3b2410','#8d6f50','#ff6b35']];
-const GROUPS = { crt: 'Analog TV', tv: 'Modern TV', md: 'Android', ios: 'iOS' };
+['Sunrise','ios','#fff6ec','#ffffff','#f3dcc0','#3b2410','#8d6f50','#ff6b35'],
+['Surf Default','surf','#0c0e1b','#151a30','#2a3157','#f4f6ff','#98a1c9','#7c5cff'],['Surf Light','surf','#f4f5fb','#ffffff','#dfe2f2','#14162b','#6b7199','#6a4cff'],
+['Surf Coral','surf','#150d14','#221621','#43283f','#fff1f6','#c99bb4','#ff4f7b'],['Surf Aqua','surf','#08171c','#0f2830','#1f4a56','#e9fbff','#86b6c2','#22d3c5'],
+['Surf Gold','surf','#12100a','#201b0f','#453a1c','#fff8e6','#b9aa80','#ffc83d'],['Surf Mono','surf','#0b0b0c','#161618','#2c2c30','#f5f5f7','#9a9aa3','#ffffff'],
+['Glass Aurora','glass','#0a1030','#18204f','#3a4a96','#f0f4ff','#a6b4e8','#7df9ff'],['Glass Rose','glass','#2a0f24','#45193c','#7a3069','#fff0fa','#e0a8cf','#ff8ad8'],
+['Glass Lime','glass','#0c1f12','#173a20','#2f6b3e','#efffe9','#9fd0a8','#b6ff4d'],['Glass Frost','glass','#e8f0fb','#ffffff','#c7d6ee','#12223a','#5d7396','#2f7bff'],
+['Glass Sunset','glass','#2b1020','#4a1d2f','#843a45','#fff3ea','#e8b6a0','#ffa24d'],['Glass Violet','glass','#150b2e','#271552','#4a2d92','#f6f0ff','#b7a0e8','#b48cff'],
+['Soft Cloud','soft','#eaeef6','#f6f8fc','#d3dae8','#1d2433','#64708a','#5b7cff'],['Soft Peach','soft','#f9ece6','#fff6f1','#ecd3c8','#3a2620','#8d6a5e','#ff7f5c'],
+['Soft Sage','soft','#e6efe9','#f4faf6','#c9dccf','#1e2f26','#5f7d6c','#3fa56f'],['Soft Lavender','soft','#ece8f8','#f7f4ff','#d6cdee','#2a2142','#7a6da3','#8a63ff'],
+['Soft Slate','soft','#1e2430','#283040','#3a4458','#e8edf6','#9aa6bd','#7aa2ff'],['Soft Ink','soft','#14161c','#1d2028','#2d313c','#eceff5','#8e96a8','#5eead4'],
+['Bold Yellow','brut','#fff4c2','#ffffff','#111111','#111111','#444444','#ff3d00'],['Bold Mint','brut','#c8f7dc','#ffffff','#111111','#111111','#3b4a40','#00a86b'],
+['Bold Pink','brut','#ffd1e8','#ffffff','#111111','#111111','#5a3a4c','#e6007a'],['Bold Blue','brut','#cfe3ff','#ffffff','#111111','#111111','#33445e','#1f5cff'],
+['Bold Night','brut','#1a1a1a','#262626','#f2f2f2','#f2f2f2','#b3b3b3','#ffe600'],['Bold Paper','brut','#f3efe6','#fffdf8','#111111','#111111','#555555','#7a3cff']];
+const GROUPS = { surf: 'Channel Surf', glass: 'Glass', soft: 'Soft', brut: 'Bold', tv: 'Modern TV', md: 'Android', ios: 'iOS', crt: 'Analog TV' };
 function applyTheme(n) {
   const t = THEMES.find(x => x[0] === n) || THEMES[8], r = document.documentElement.style;
   ['bg', 'panel', 'line', 'ink', 'dim', 'accent'].forEach((k, i) => r.setProperty('--' + k, t[2 + i]));
@@ -949,13 +1031,13 @@ function applyTheme(n) {
       i.style.background = t[7]; b.append(i, t[0]); b.onclick = () => applyTheme(t[0]); w.append(b);
     });
   });
-  applyTheme(store.get('iptv-theme', 'Netflix Red'));
+  applyTheme(store.get('iptv-theme', 'Surf Default'));
 })();
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 function openPg(t) {
   document.querySelectorAll('#pgTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   document.querySelectorAll('#pg [data-p]').forEach(s => s.hidden = s.dataset.p !== t);
-  const c = $('coffeeBtn'); if (DONATE_URL) c.href = DONATE_URL; else { c.removeAttribute('href'); $('coffeeNote').textContent = 'The donation link has not been set yet.'; }
+  
   if (!$('pg').open) $('pg').showModal();
 }
 document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => openPg(b.dataset.pg));
@@ -1016,7 +1098,6 @@ let ui = store.get('iptv-ui', 'advanced');
 function setUi(u) { ui = u; document.body.dataset.ui = u; store.set('iptv-ui', u); $('nUi').textContent = u === 'simple' ? 'Advanced view' : 'Simple view'; }
 function setView(w) { document.body.dataset.view = w; if (w === 'home') renderDash(); }
 $('nHome').onclick = () => setView('home');
-$('logoHome').onclick = e => { e.preventDefault(); setView('home'); };
 $('nUi').onclick = () => setUi(ui === 'simple' ? 'advanced' : 'simple');
 document.querySelectorAll('[data-enter]').forEach(b => b.onclick = () => { setUi(b.dataset.enter); const l = $('land'); l.classList.add('out'); setTimeout(() => l.remove(), 650); });
 document.addEventListener('keydown', e => { const l = $('land'); if (l && e.key === 'Escape') { l.classList.add('out'); setTimeout(() => l.remove(), 650); } });
@@ -1036,16 +1117,9 @@ function fillRow(id, cards, empty) {
 function renderDash() {
   const ok = c => adultOn || !c.nsfw;
   fillRow('rFav', channels.filter(c => favs.has(c.id) && ok(c)).slice(0, 30).map(c => card(c.logo, c.name, '', () => play(c))), 'Tap ★ on a channel to pin it here.');
-  fillRow('rTop', channels.filter(c => c.logo && ok(c)).sort((a, b) => b.streams.length - a.streams.length).slice(0, 30).map(c => card(c.logo, c.name, c.streams.length + ' streams', () => play(c))), 'Loading channels…');
-}
-async function loadMovies() {
-  const col = $('mCol').value, q = $('mQ').value.trim().replace(/["():\\]/g, ' ');
-  fillRow('rMov', [], 'Loading movies…');
-  try {
-    const qs = 'collection:' + col + ' AND mediatype:movies' + (q ? ' AND title:(' + q + ')' : '');
-    const d = await (await fetch('https://archive.org/advancedsearch.php?q=' + encodeURIComponent(qs) + '&fl[]=identifier&fl[]=title&fl[]=year&rows=30&output=json&sort[]=downloads+desc')).json();
-    fillRow('rMov', d.response.docs.filter(m => adultOn || !ADULT_RE.test(m.title || '')).map(m => card('https://archive.org/services/img/' + m.identifier, m.title || m.identifier, m.year || '', () => openMovie(m.identifier, m.title))), 'No movies found. Try other words.');
-  } catch (e) { fillRow('rMov', [], 'Could not load movies. Check your connection.'); }
+  fillRow('rYou', forYou().slice(0, 30).map(c => card(c.logo, c.name, '', () => play(c))), 'Choose your interests to get picks here.');
+  const cnt = new Map(); channels.forEach(c => { if (!ok(c) || isHid(c)) return; c.categories.forEach(x => cnt.set(x, (cnt.get(x) || 0) + 1)); });
+  fillRow('rCats', [...cnt].filter(([id]) => cats.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([id, n]) => catCard(id, n)), 'Loading categories…');
 }
 async function openMovie(id, title) {
   try {
@@ -1053,9 +1127,9 @@ async function openMovie(id, title) {
     const f = (d.files || []).filter(x => /\.(mp4|m4v|webm|ogv|mp3|ogg|m4a)$/i.test(x.name)).sort((a, b) => (/\.mp4$/i.test(a.name) ? 0 : 1) - (/\.mp4$/i.test(b.name) ? 0 : 1))[0];
     if (!f) throw 0;
     playLink('https://archive.org/download/' + id + '/' + f.name.split('/').map(encodeURIComponent).join('/'), title);
-  } catch (e) { fillRow('rMov', [], 'That film has no playable video file. Pick another.'); setTimeout(loadMovies, 2500); }
+  } catch (e) { toast('That film has no playable video file. Pick another.'); }
 }
-$('mCol').onchange = loadMovies; $('mQ').onkeydown = e => { if (e.key === 'Enter') loadMovies(); };
+
 
 let feeds = store.get('iptv-feeds', []);
 const KINDS = {
@@ -1084,7 +1158,7 @@ function parseFeed(t, f) {
 }
 async function getFeed(f) {
   try { const r = await fetch(f.url); if (!r.ok) throw 0; return parseFeed(await r.text(), f); } catch (e) {}
-  try {
+  try { // some sites block direct browser reads; rss2json is a public RSS-to-JSON service
     const j = await (await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url))).json();
     if (j.status !== 'ok') throw 0;
     return j.items.map(i => ({ title: i.title, link: i.link, date: Date.parse(i.pubDate) || 0, img: i.thumbnail || '', src: f.val, media: (i.enclosure && /^(video|audio)/.test(i.enclosure.type || '')) ? i.enclosure.link : '' }));
@@ -1289,7 +1363,127 @@ $('gAddGo').onclick = () => {
   $('gAdd').value = ''; $('gaNote').textContent = 'Added. Reloading the guide…'; loadGuide();
 };
 
-setUi(ui); setView('home'); renderDash(); loadMovies(); renderFeeds();
+/* ---------- Phase 1: start, prefs, categories, donate, contact, PWA ---------- */
+const CONTACT_WHATSAPP = ''; // WhatsApp number with country code, digits only, e.g. 27XXXXXXXXX. Stays hidden until someone taps Show contact details.
+const PAY_REF = 'CHANNELSURF';
+const PAY = { ewallet: '', instant: '', cashsend: '', sendimali: '', capitec: '', payshap: '', snapscan: '', zapper: '', eft: '', cashdep: '' }; // add your details here; blank ones stay unavailable
+const WAYS = [
+  ['ewallet', 'FNB eWallet', 'Send cash to a cell number, even if the receiver has no FNB account.', 'In the FNB app, choose eWallet or Send Money, enter the number shown and confirm.'],
+  ['instant', 'Standard Bank Instant Money', 'Send cash to a cell number from the Standard Bank app.', 'In the Standard Bank app, choose Instant Money, enter the number shown and confirm.'],
+  ['cashsend', 'ABSA CashSend', 'Send cash to a cell number from the ABSA app.', 'In the ABSA app, choose CashSend, enter the number shown and confirm.'],
+  ['sendimali', 'Nedbank Send-iMali', 'Send cash to a cell number from the Nedbank Money app.', 'In the Nedbank Money app, choose Send-iMali, enter the number shown and confirm.'],
+  ['capitec', 'Capitec Send Money', 'Send money from the Capitec app.', 'In the Capitec app, choose Send Money or Pay, enter the details shown and confirm.'],
+  ['payshap', 'PayShap (many banks)', 'Instant payment using a cell number or ShapID.', 'In your banking app, choose PayShap, enter the ShapID or number shown and confirm.'],
+  ['snapscan', 'SnapScan', 'Pay with the SnapScan app.', 'Scan the QR code in SnapScan, or open the link shown.'],
+  ['zapper', 'Zapper', 'Pay with the Zapper app.', 'Scan the QR code in Zapper, or open the link shown.'],
+  ['eft', 'Bank transfer (EFT)', 'Pay into a bank account from any banking app.', 'Add the account shown as a recipient, enter the amount and the reference.'],
+  ['cashdep', 'Cash deposit', 'Deposit cash into a bank account.', 'Pay at a branch or a bank ATM that accepts deposits, using the account and reference shown.']
+];
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+const t0 = Date.now();
+function hideSplash() { const l = $('land'); if (!l) return; setTimeout(() => { l.classList.add('out'); setTimeout(() => l.remove(), 650); }, Math.max(0, 1500 - (Date.now() - t0))); }
+
+let autoRandom = false, autoTries = 0;
+const defP = { cats: [], hide: [], countries: [], adult: false };
+const prefs = () => Object.assign({}, defP, store.get('iptv-prefs', {}));
+const isHid = c => { const h = prefs().hide; return h.length && c.categories.some(x => h.includes(x)); };
+const prefOk = c => { const p = prefs(); return c.streams.length && (!c.nsfw || (adultOn && p.adult)) && !isHid(c); };
+function forYou() {
+  const p = prefs(); if (!p.cats.length && !p.countries.length) return [];
+  return channels.filter(c => prefOk(c) && (!p.cats.length || c.categories.some(x => p.cats.includes(x))) && (!p.countries.length || p.countries.includes(c.country))).sort((a, b) => b.streams.length - a.streams.length);
+}
+function playRandom(user) {
+  const m = forYou(), all = channels.filter(prefOk), l = m.length ? m : all; if (!l.length) return;
+  if (user) autoTries = 0;
+  const c = l[Math.floor(Math.random() * l.length)];
+  v.muted = !user; play(c); autoRandom = true; hideSplash();
+  if (!user) toast('Playing a random channel, muted. Unmute in the player.');
+}
+$('bShuf').onclick = () => playRandom(true);
+
+function buildCatbar() {
+  const bar = $('catbar'); if (!bar) return; bar.textContent = '';
+  const cnt = new Map(); channels.forEach(c => { if ((!adultOn && c.nsfw) || isHid(c)) return; c.categories.forEach(x => cnt.set(x, (cnt.get(x) || 0) + 1)); });
+  const mk = (id, label) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', $('cat').value === id); b.onclick = () => { $('cat').value = id; shown = PAGE; render(); buildCatbar(); }; bar.append(b); };
+  mk('', 'All');
+  [...cnt].filter(([id]) => cats.has(id)).sort((a, b) => b[1] - a[1]).slice(0, 26).forEach(([id, n]) => mk(id, cats.get(id) + ' · ' + n.toLocaleString()));
+}
+function catCard(id, n) {
+  const b = document.createElement('button'), h = [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0) % 360;
+  b.className = 'card catc'; b.style.background = 'linear-gradient(135deg,hsl(' + h + ' 70% 48%),hsl(' + ((h + 45) % 360) + ' 70% 28%))';
+  const t = document.createElement('div'), s = document.createElement('small'); t.textContent = cats.get(id); s.textContent = n.toLocaleString() + ' channels'; b.append(t, s);
+  b.onclick = () => { $('cat').value = id; $('country').value = ''; $('q').value = ''; $('tAll').click(); setView('watch'); buildCatbar(); };
+  return b;
+}
+
+function openPrefs() {
+  const p = prefs(), cc = $('pfCats'), ch = $('pfHide'); cc.textContent = ''; ch.textContent = '';
+  const mk = (box, list, id) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = cats.get(id); b.dataset.id = id; b.setAttribute('aria-pressed', list.includes(id)); b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); box.append(b); };
+  [...cats.keys()].filter(id => channels.some(c => c.categories.includes(id) && (adultOn || !c.nsfw))).sort((a, b) => cats.get(a).localeCompare(cats.get(b))).forEach(id => { mk(cc, p.cats, id); mk(ch, p.hide, id); });
+  const sel = $('pfCountries'); sel.length = 0;
+  [...countries.values()].filter(c => channels.some(x => x.country === c.code)).sort((a, b) => a.name.localeCompare(b.name)).forEach(c => { const o = new Option((c.flag || '') + ' ' + c.name, c.code); o.selected = p.countries.includes(c.code); sel.add(o); });
+  $('pfAdult').hidden = !adultOn; $('pfAdultChk').checked = p.adult; $('prefDlg').showModal();
+}
+$('nPrefs').onclick = openPrefs; $('dPrefs').onclick = openPrefs;
+$('pfSave').onclick = () => {
+  const g = box => [...box.querySelectorAll('.chip[aria-pressed=true]')].map(b => b.dataset.id);
+  store.set('iptv-prefs', { cats: g($('pfCats')), hide: g($('pfHide')), countries: [...$('pfCountries').selectedOptions].map(o => o.value), adult: adultOn && $('pfAdultChk').checked });
+  $('prefDlg').close(); toast('Preferences saved'); buildCatbar(); renderDash(); render();
+};
+$('pfReset').onclick = () => { store.set('iptv-prefs', defP); $('prefDlg').close(); toast('Preferences cleared'); buildCatbar(); renderDash(); render(); };
+
+/* donate */
+function drawWays(reveal) {
+  const box = $('ways'); box.textContent = '';
+  WAYS.forEach(([k, name, desc, how]) => {
+    const c = document.createElement('div'), h = document.createElement('h3'), p1 = document.createElement('p'), p2 = document.createElement('p'), d = document.createElement('div');
+    c.className = 'way'; h.textContent = name; p1.textContent = desc; p2.className = 'sub'; p2.textContent = how; d.className = 'det'; d.hidden = !reveal;
+    if (reveal) {
+      const v = PAY[k];
+      if (!v) d.textContent = 'Not available yet.';
+      else if (/^https?:\/\//.test(v)) { const a = document.createElement('a'); a.href = v; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open payment link'; d.append(a, document.createElement('br'), 'Reference: ' + PAY_REF); }
+      else d.textContent = v + '  ·  Reference: ' + PAY_REF;
+    }
+    c.append(h, p1, p2, d); box.append(c);
+  });
+}
+$('nDon').onclick = () => { drawWays(false); $('payShow').textContent = 'Show payment details'; const cl = $('coffeeLink'); if (DONATE_URL) { cl.href = DONATE_URL; cl.hidden = false; } $('donDlg').showModal(); };
+let payOn = false;
+$('payShow').onclick = () => { payOn = !payOn; drawWays(payOn); $('payShow').textContent = payOn ? 'Hide payment details' : 'Show payment details'; };
+document.querySelectorAll('#donTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#donTabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('#donDlg [data-dp]').forEach(sct => { sct.hidden = sct.dataset.dp !== b.dataset.d; });
+});
+$('donDlg').addEventListener('close', () => { payOn = false; });
+
+/* contact: hidden until asked */
+document.querySelectorAll('[data-contact]').forEach(b => b.onclick = () => {
+  const box = b.nextElementSibling; box.hidden = !box.hidden;
+  if (!box.hidden) {
+    box.textContent = '';
+    if (CONTACT_WHATSAPP) {
+      const a = document.createElement('a'), s = document.createElement('div');
+      a.href = 'https://wa.me/' + CONTACT_WHATSAPP.replace(/\D/g, ''); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Message us on WhatsApp';
+      s.className = 'sub'; s.textContent = 'This number is for WhatsApp messages only.'; box.append(a, s);
+    } else box.textContent = 'Contact details have not been added yet.';
+  }
+  b.textContent = box.hidden ? 'Show contact details' : 'Hide contact details';
+});
+
+/* PWA + share */
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEv = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; $('nInstall').hidden = false; });
+window.addEventListener('appinstalled', () => { $('nInstall').hidden = true; toast('Channel Surf installed'); });
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) $('nInstall').hidden = false;
+$('nInstall').onclick = async () => { if (installEv) { installEv.prompt(); await installEv.userChoice; installEv = null; $('nInstall').hidden = true; } else $('iosDlg').showModal(); };
+$('nShare').onclick = async () => {
+  const url = location.origin + location.pathname;
+  try { if (navigator.share) await navigator.share({ title: 'Channel Surf', text: 'Free live TV, feeds and watch parties in one place.', url }); else { await navigator.clipboard.writeText(url); toast('App link copied'); } }
+  catch (e) { toast('Could not share'); }
+};
+
+setUi(ui); setView('watch'); renderDash(); renderFeeds(); setTimeout(hideSplash, 4500);
 syncAdult();
 load();
 </script>
