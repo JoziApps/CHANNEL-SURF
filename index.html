@@ -105,7 +105,7 @@ dialog::backdrop{background:rgba(5,12,18,.7)}
 @media (prefers-reduced-motion:no-preference){.ch{transition:background .12s}}
 
 /* ---- shell, skins, motion ---- */
-:root{--r:8px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--r:8px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px)}
 body{grid-template-rows:56px minmax(0,1fr);animation:fade .6s ease}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
@@ -260,6 +260,55 @@ body[data-skin=soft]{--r:24px;background-image:none}
 </style>
 </head>
 <body data-view="watch" data-ui="advanced">
+<script>
+(function () {
+  const root = document.documentElement;
+  const deviceClasses = ['device-phone', 'device-tablet', 'device-desktop'];
+  let platform;
+
+  function classify() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const shortestSide = Math.min(width, height);
+    const ua = navigator.userAgent || '';
+    const touch = 'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0 ||
+      window.matchMedia('(pointer: coarse)').matches;
+
+    root.classList.remove(...deviceClasses);
+    root.classList.add(shortestSide <= 600 ? 'device-phone' :
+      shortestSide <= 1100 ? 'device-tablet' : 'device-desktop');
+    root.classList.toggle('portrait', height >= width);
+    root.classList.toggle('landscape', width > height);
+    root.classList.toggle('touch', touch);
+    root.classList.toggle('no-touch', !touch);
+
+    if (!platform) {
+      if (/android/i.test(ua)) platform = 'android';
+      else if (/iPad|iPhone|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) platform = 'ios';
+      else if (/Win/i.test(ua)) platform = 'windows';
+      else if (/Mac/i.test(ua)) platform = 'macos';
+      else if (/Linux/i.test(ua)) platform = 'linux';
+      else platform = 'unknown';
+      root.classList.add('platform-' + platform);
+    }
+
+    window.Device = {
+      platform,
+      isPhone: root.classList.contains('device-phone'),
+      isTablet: root.classList.contains('device-tablet'),
+      isDesktop: root.classList.contains('device-desktop'),
+      isTouch: touch,
+      needsInlineVideo: platform === 'ios'
+    };
+  }
+
+  classify();
+  window.addEventListener('resize', classify);
+  window.addEventListener('orientationchange', classify);
+})();
+</script>
 <nav>
   <span class="logo2"><img src="logo.svg" alt="" class="nlogo">CHANNEL SURF</span>
   <button class="btn" id="nHome">Home</button>
