@@ -218,6 +218,45 @@ body[data-skin=soft]{--r:24px;background-image:none}
 [data-skin=soft] .btn,[data-skin=soft] .field,[data-skin=soft] .fc,[data-skin=soft] .now,[data-skin=soft] .thumb,[data-skin=soft] dialog,[data-skin=soft] .chip,[data-skin=soft] .way{border-color:transparent!important;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 [data-ui=simple] #nInstall,[data-ui=simple] #nPrefs{display:none!important}
 @media (max-width:800px){.nlogo{height:28px}.catbar{padding:2px 14px 6px}.logo3d{width:150px}}
+
+/* Adapt the player shell to viewport size, orientation and input type. */
+@media (min-width:801px){
+  body{grid-template-columns:minmax(280px,clamp(280px,30vw,400px)) minmax(0,1fr)}
+  .stage{max-height:min(68vh,900px)}
+}
+@media (max-width:480px){
+  nav{gap:2px;padding-inline:8px}
+  .logo2{font-size:15px;padding-right:6px}
+  .nlogo{height:24px;margin-right:5px}
+  nav .btn{font-size:12px;padding:7px 8px}
+  #dash{padding-inline:12px}
+  #dash .line{flex-wrap:wrap}
+  #dash .line>.field{flex:1 1 10rem;min-width:0}
+  .feedgrid{grid-template-columns:minmax(0,1fr)}
+  dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+  .dbody{max-height:calc(100dvh - 24px);padding:16px}
+}
+@media (max-width:800px) and (orientation:landscape) and (max-height:600px){
+  body{grid-template-columns:minmax(0,1fr) minmax(240px,34vw);grid-template-rows:56px minmax(0,1fr)}
+  nav{grid-row:1;grid-column:1/-1;order:0}
+  main{grid-column:1;grid-row:2;order:0;overflow:auto}
+  aside{grid-column:2;grid-row:2;order:0;min-width:0;overflow:hidden;border-top:0;border-left:1px solid var(--line)}
+  .stage{flex:1 1 auto;min-height:0;max-height:none;height:auto;aspect-ratio:auto}
+}
+@media (pointer:coarse){
+  .btn,.tabs button,.chip,.fav{min-height:44px}
+  .fav{min-width:44px}
+  .ch{padding-block:10px}
+}
+@media (hover:none){
+  .btn:hover,.ch:hover,.th:hover,.card:hover,.fc:hover,.chip:hover{transform:none}
+}
+@supports (height:100dvh){
+  html{height:100dvh}
+  body{height:100%}
+  dialog{max-height:calc(100dvh - 24px)}
+  .dbody{max-height:calc(100dvh - 24px)}
+}
 </style>
 </head>
 <body data-view="watch" data-ui="advanced">
