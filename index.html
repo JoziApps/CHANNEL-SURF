@@ -352,31 +352,87 @@ main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;over
   border-left: 3px solid #00a8e1; padding: 8px 12px; border-radius: 6px;
   font-size: 12px; color: #fff; z-index: 15; display: none; pointer-events: none;
 }
+.stream-controls {
+  position: absolute; right: 0; bottom: 0; left: 0; z-index: 18;
+  display: none; padding: 24px 16px 10px; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.88));
+  transition: opacity .2s ease;
+}
+.stream-controls .ctrl-row,.stream-controls .ctrl-group {
+  display: flex; align-items: center; gap: 8px;
+}
+.stream-controls .ctrl-row { justify-content: space-between; }
+.stream-controls .ctrl-group { min-width: 0; }
+.stream-controls .cbtn {
+  border: 0; background: transparent; color: inherit; cursor: pointer;
+  padding: 6px; font: 600 14px/1 var(--body); white-space: nowrap;
+}
+.stream-controls .cbtn:hover { color: var(--accent); }
+.stream-controls .ctime { font: 12px/1.2 var(--body); white-space: nowrap; }
+.stream-controls .vol-slider { width: 76px; accent-color: var(--accent); }
+.scrubber-wrap { padding: 8px 0; cursor: pointer; }
+.scrubber-track { position: relative; height: 4px; background: rgba(255,255,255,.35); }
+.scrubber-fill { position: relative; height: 100%; width: 0; background: var(--accent); }
+.scrubber-thumb {
+  position: absolute; top: 50%; right: -5px; width: 10px; height: 10px;
+  border-radius: 50%; background: #fff; transform: translateY(-50%);
+}
+.scrubber-markers { position: absolute; inset: 0; pointer-events: none; }
+.yt-chapter-gaps { position: absolute; inset: 0; display: flex; justify-content: space-around; }
+.yt-chapter-gaps span { width: 2px; background: rgba(0,0,0,.75); }
+.hulu-ad-tick { position: absolute; top: -3px; width: 2px; height: 10px; background: #ffb000; }
+.stream-drawer {
+  position: absolute; z-index: 21; top: 12px; right: 12px; bottom: 64px;
+  display: none; width: min(320px, calc(100% - 24px)); max-height: 75%;
+  color: #fff; background: rgba(15,18,26,.96); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 8px; overflow: hidden;
+}
+.stream-drawer.open { display: flex; flex-direction: column; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; }
+.drawer-list { overflow: auto; padding: 4px 8px 10px; }
+.drawer-item {
+  display: block; width: 100%; padding: 9px 10px; border: 0; border-radius: 4px;
+  color: inherit; background: transparent; text-align: left; cursor: pointer;
+}
+.drawer-item:hover { background: rgba(255,255,255,.12); }
+.stage.hud-hidden .stream-hud-top,.stage.hud-hidden .stream-xray,
+.stage.hud-hidden .stream-context-btn,.stage.hud-hidden .stream-controls {
+  opacity: 0; pointer-events: none;
+}
+body[data-stream-skin]:not([data-stream-skin="default"]) .stream-controls { display: block; }
+@media (max-width: 520px) {
+  .stream-controls { padding: 20px 8px 6px; }
+  .stream-controls .ctrl-row { flex-wrap: wrap; gap: 2px; }
+  .stream-controls .ctrl-group { gap: 3px; }
+  .stream-controls .cbtn { padding: 5px 3px; font-size: 12px; }
+  .stream-controls .ctime { font-size: 10px; }
+  .stream-controls .vol-slider { width: 48px; }
+}
 
 /* 1. NETFLIX */
-body[data-skin="netflix"] { --accent: #e50914; }
-body[data-skin="netflix"] .stream-hud-top { display: flex; }
-body[data-skin="netflix"] .stream-context-btn { display: block; background: rgba(255,255,255,0.92); color: #000; }
+body[data-stream-skin="netflix"] { --accent: #e50914; }
+body[data-stream-skin="netflix"] .stream-hud-top { display: flex; }
+body[data-stream-skin="netflix"] .stream-context-btn { display: block; background: rgba(255,255,255,0.92); color: #000; }
 
 /* 2. AMAZON PRIME VIDEO */
-body[data-skin="amazon"] { --accent: #00a8e1; }
-body[data-skin="amazon"] .stream-hud-top { display: flex; }
-body[data-skin="amazon"] .stream-xray { display: block; }
+body[data-stream-skin="amazon"] { --accent: #00a8e1; }
+body[data-stream-skin="amazon"] .stream-hud-top { display: flex; }
+body[data-stream-skin="amazon"] .stream-xray { display: block; }
 
 /* 3. YOUTUBE */
-body[data-skin="youtube"] { --accent: #ff0000; }
-body[data-skin="youtube"] .stream-hud-top { display: flex; background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent); }
+body[data-stream-skin="youtube"] { --accent: #ff0000; }
+body[data-stream-skin="youtube"] .stream-hud-top { display: flex; background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent); }
 
 /* 4. HULU */
-body[data-skin="hulu"] { --accent: #1ce783; }
-body[data-skin="hulu"] .stream-hud-top { display: flex; }
-body[data-skin="hulu"] .stream-hud-badge { color: #1ce783; border: 1px solid rgba(28,231,131,0.4); }
+body[data-stream-skin="hulu"] { --accent: #1ce783; }
+body[data-stream-skin="hulu"] .stream-hud-top { display: flex; }
+body[data-stream-skin="hulu"] .stream-hud-badge { color: #1ce783; border: 1px solid rgba(28,231,131,0.4); }
 
 /* 5. DSTV STREAM */
-body[data-skin="dstv"] { --accent: #0095da; }
-body[data-skin="dstv"] .stream-hud-top { display: flex; }
-body[data-skin="dstv"] .stream-context-btn { display: block; background: #0095da; color: #fff; }
-body[data-skin="dstv"] .live-dot {
+body[data-stream-skin="dstv"] { --accent: #0095da; }
+body[data-stream-skin="dstv"] .stream-hud-top { display: flex; }
+body[data-stream-skin="dstv"] .stream-context-btn { display: block; background: #0095da; color: #fff; }
+body[data-stream-skin="dstv"] .live-dot {
   display: inline-block; width: 7px; height: 7px; background: #ff2a2a;
   border-radius: 50%; margin-right: 5px; vertical-align: middle;
 }
@@ -1733,25 +1789,38 @@ load();
 <script>
 (function () {
   const skins = [
-    { id: 'default', label: 'Default', badge: '', btn: '' },
-    { id: 'netflix', label: 'Netflix', badge: 'DOLBY VISION', btn: 'Skip Intro' },
-    { id: 'amazon',  label: 'Prime Video', badge: 'X-RAY • UHD', btn: '' },
-    { id: 'youtube', label: 'YouTube', badge: '1080p60', btn: '' },
-    { id: 'hulu',    label: 'Hulu', badge: 'hulu LIVE', btn: '' },
-    { id: 'dstv',    label: 'DStv Stream', badge: '<span class="live-dot"></span>LIVE TV', btn: 'Watch from Start' }
+    { id: 'default', label: 'Default', badge: '', btn: '', markers: '' },
+    { id: 'netflix', label: 'Netflix', badge: 'DOLBY VISION', btn: 'Skip Intro', markers: '' },
+    { id: 'amazon', label: 'Prime Video', badge: 'X-RAY • UHD', btn: '', markers: '' },
+    { id: 'youtube', label: 'YouTube', badge: '1080p60', btn: '', markers: '<div class="yt-chapter-gaps"><span></span><span></span><span></span><span></span></div>' },
+    { id: 'hulu', label: 'Hulu', badge: 'hulu LIVE', btn: '', markers: '<div class="hulu-ad-tick" style="left:22%"></div><div class="hulu-ad-tick" style="left:58%"></div><div class="hulu-ad-tick" style="left:84%"></div>' },
+    { id: 'dstv', label: 'DStv Stream', badge: '<span class="live-dot"></span>LIVE TV', btn: 'Watch from Start', markers: '' }
   ];
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return 'LIVE';
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.floor(sec % 60);
+    return (h > 0 ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
 
   function applyStreamSkin(skinId) {
     const cfg = skins.find(s => s.id === skinId) || skins[0];
+    const vid = document.querySelector('video');
     if (cfg.id === 'default') {
-      document.body.removeAttribute('data-skin');
+      document.body.setAttribute('data-stream-skin', 'default');
+      if (vid) vid.controls = true;
     } else {
-      document.body.setAttribute('data-skin', cfg.id);
+      document.body.setAttribute('data-stream-skin', cfg.id);
+      if (vid) vid.controls = false;
     }
 
     const badge = document.getElementById('streamHudBadge');
     const ctxBtn = document.getElementById('streamContextBtn');
+    const markers = document.getElementById('scrubberMarkers');
     if (badge) badge.innerHTML = cfg.badge;
+    if (markers) markers.innerHTML = cfg.markers;
     if (ctxBtn) {
       ctxBtn.textContent = cfg.btn;
       ctxBtn.style.display = cfg.btn ? 'block' : 'none';
@@ -1765,26 +1834,57 @@ load();
 
   window.addEventListener('DOMContentLoaded', () => {
     const stage = document.querySelector('.stage');
-    if (stage && !document.getElementById('streamHudTop')) {
-      stage.insertAdjacentHTML('beforeend', `
-        <div class="stream-hud-top" id="streamHudTop">
-          <span class="stream-hud-title" id="streamHudTitle">Channel Surf</span>
-          <span class="stream-hud-badge" id="streamHudBadge">HD</span>
-        </div>
-        <div class="stream-xray" id="streamXray">
-          <strong style="color:#00a8e1;">X-RAY • ON AIR</strong><br>
-          <span id="streamXraySub" style="color:#cbd5e1;">Live IPTV Broadcast</span>
-        </div>
-        <button class="stream-context-btn" id="streamContextBtn" type="button">Watch from Start</button>
-      `);
-    }
+    const vid = document.querySelector('video');
+    if (!stage || !vid) return;
 
-    // Add skin selector buttons inside your Themes dialog
+    stage.insertAdjacentHTML('beforeend', `
+      <div class="stream-hud-top" id="streamHudTop">
+        <span class="stream-hud-title" id="streamHudTitle">Channel Surf</span>
+        <span class="stream-hud-badge" id="streamHudBadge">HD</span>
+      </div>
+      <div class="stream-xray" id="streamXray">
+        <strong style="color:#00a8e1;">X-RAY • ON AIR</strong><br>
+        <span id="streamXraySub" style="color:#cbd5e1;">Live IPTV Broadcast</span>
+      </div>
+      <button class="stream-context-btn" id="streamContextBtn" type="button">Watch from Start</button>
+      <div class="stream-controls" id="streamControls">
+        <div class="scrubber-wrap" id="scrubberWrap">
+          <div class="scrubber-track">
+            <div class="scrubber-fill" id="scrubberFill"><div class="scrubber-thumb"></div></div>
+            <div class="scrubber-markers" id="scrubberMarkers"></div>
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-group">
+            <button class="cbtn" id="cPlayBtn" title="Play/Pause">&#9654;</button>
+            <button class="cbtn" id="cBackBtn" title="Rewind 10s">&#8634;10</button>
+            <button class="cbtn" id="cFwdBtn" title="Forward 10s">&#8635;10</button>
+            <button class="cbtn" id="cMuteBtn" title="Mute">&#128266;</button>
+            <input class="vol-slider" id="cVolSlider" type="range" min="0" max="1" step="0.05" value="1">
+            <span class="ctime" id="cTimeText">LIVE</span>
+          </div>
+          <div class="ctrl-group">
+            <button class="cbtn" id="cSpeedBtn" title="Playback Speed">1×</button>
+            <button class="cbtn" id="cDrawerBtn" title="Channels / Episodes">&#9776;</button>
+            <button class="cbtn" id="cFsBtn" title="Fullscreen">&#x26F6;</button>
+          </div>
+        </div>
+      </div>
+      <div class="stream-drawer" id="streamDrawer">
+        <div class="drawer-head">
+          <span>Channels</span>
+          <button class="cbtn" id="cDrawerClose">&#10005;</button>
+        </div>
+        <div class="drawer-list" id="drawerList"></div>
+      </div>
+    `);
+
+    // Add skin selector buttons inside the Themes dialog.
     const dialogs = document.querySelectorAll('dialog .dbody');
     const themeDialog = Array.from(dialogs).find(d => d.textContent.includes('Themes'));
     if (themeDialog && !document.getElementById('streamSkinRow')) {
       const wrap = document.createElement('div');
-      wrap.innerHTML = '<h3>Streaming Player Interfaces</h3><p>Switch the video player HUD look.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;" id="streamSkinRow"></div>';
+      wrap.innerHTML = '<h3>Streaming Player Interfaces</h3><p>Full custom player HUD &amp; controls.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;" id="streamSkinRow"></div>';
       themeDialog.appendChild(wrap);
       const row = wrap.querySelector('#streamSkinRow');
       skins.forEach(s => {
@@ -1798,32 +1898,133 @@ load();
       });
     }
 
-    // Sync active channel title and metadata
+    // Wire up the custom video controls.
+    const playBtn = document.getElementById('cPlayBtn');
+    const backBtn = document.getElementById('cBackBtn');
+    const fwdBtn = document.getElementById('cFwdBtn');
+    const muteBtn = document.getElementById('cMuteBtn');
+    const volSlider = document.getElementById('cVolSlider');
+    const timeText = document.getElementById('cTimeText');
+    const scrubWrap = document.getElementById('scrubberWrap');
+    const scrubFill = document.getElementById('scrubberFill');
+    const speedBtn = document.getElementById('cSpeedBtn');
+    const fsBtn = document.getElementById('cFsBtn');
+    const drawer = document.getElementById('streamDrawer');
+    const drawerBtn = document.getElementById('cDrawerBtn');
+    const drawerClose = document.getElementById('cDrawerClose');
+    const drawerList = document.getElementById('drawerList');
+
+    playBtn.onclick = () => vid.paused ? vid.play().catch(() => {}) : vid.pause();
+    vid.addEventListener('play', () => { playBtn.innerHTML = '&#10074;&#10074;'; });
+    vid.addEventListener('pause', () => { playBtn.innerHTML = '&#9654;'; });
+    playBtn.innerHTML = vid.paused ? '&#9654;' : '&#10074;&#10074;';
+    backBtn.onclick = () => {
+      if (isFinite(vid.currentTime)) vid.currentTime = Math.max(0, vid.currentTime - 10);
+    };
+    fwdBtn.onclick = () => {
+      if (isFinite(vid.currentTime)) vid.currentTime += 10;
+    };
+    muteBtn.onclick = () => {
+      vid.muted = !vid.muted;
+      muteBtn.innerHTML = vid.muted ? '&#128263;' : '&#128266;';
+    };
+    volSlider.value = String(vid.volume);
+    muteBtn.innerHTML = vid.muted ? '&#128263;' : '&#128266;';
+    volSlider.oninput = e => {
+      vid.volume = parseFloat(e.target.value);
+      vid.muted = vid.volume === 0;
+      muteBtn.innerHTML = vid.muted ? '&#128263;' : '&#128266;';
+    };
+
+    vid.addEventListener('timeupdate', () => {
+      if (isFinite(vid.duration) && vid.duration > 0) {
+        scrubFill.style.width = (vid.currentTime / vid.duration) * 100 + '%';
+        timeText.textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(vid.duration)}`;
+      } else {
+        scrubFill.style.width = '100%';
+        timeText.textContent = `LIVE • ${fmtTime(vid.currentTime)}`;
+      }
+    });
+    scrubWrap.onclick = e => {
+      if (!isFinite(vid.duration) || vid.duration <= 0) return;
+      const rect = scrubWrap.getBoundingClientRect();
+      if (!rect.width) return;
+      const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      vid.currentTime = pos * vid.duration;
+    };
+
+    const speeds = [1, 1.25, 1.5, 2, 0.75];
+    let speedIdx = 0;
+    speedBtn.onclick = () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      vid.playbackRate = speeds[speedIdx];
+      speedBtn.textContent = speeds[speedIdx] + '×';
+    };
+
+    fsBtn.onclick = () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => {});
+      } else if (vid.webkitEnterFullscreen) {
+        vid.webkitEnterFullscreen();
+      }
+    };
+
+    drawerBtn.onclick = () => {
+      drawerList.innerHTML = '';
+      document.querySelectorAll('#list .ch').forEach(ch => {
+        const nameEl = ch.querySelector('.nm');
+        if (!nameEl) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'drawer-item';
+        btn.textContent = nameEl.textContent;
+        btn.onclick = () => { ch.click(); drawer.classList.remove('open'); };
+        drawerList.appendChild(btn);
+      });
+      drawer.classList.add('open');
+    };
+    drawerClose.onclick = () => drawer.classList.remove('open');
+
+    let hideTimer;
+    function revealHud() {
+      stage.classList.remove('hud-hidden');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        if (!vid.paused && !drawer.classList.contains('open')) stage.classList.add('hud-hidden');
+      }, 3000);
+    }
+    stage.addEventListener('mousemove', revealHud);
+    stage.addEventListener('touchstart', revealHud, { passive: true });
+    vid.addEventListener('play', revealHud);
+    vid.addEventListener('pause', () => stage.classList.remove('hud-hidden'));
+
+    // Sync active channel title and X-Ray metadata.
     const infoTitle = document.querySelector('.info h2');
     const infoMeta = document.querySelector('.info .meta');
     const hudTitle = document.getElementById('streamHudTitle');
     const xraySub = document.getElementById('streamXraySub');
 
     if (infoTitle && hudTitle) {
-      new MutationObserver(() => {
+      const syncMetadata = () => {
         hudTitle.textContent = infoTitle.textContent || 'Channel Surf';
         if (xraySub && infoMeta) xraySub.textContent = infoMeta.textContent || 'Live IPTV Broadcast';
-      }).observe(infoTitle, { childList: true, characterData: true, subtree: true });
+      };
+      syncMetadata();
+      new MutationObserver(syncMetadata).observe(infoTitle.parentElement, { childList: true, characterData: true, subtree: true });
     }
 
-    // Action button (Watch from Start / Skip Intro)
+    // Action button for supported streams.
     const ctxBtn = document.getElementById('streamContextBtn');
-    const vid = document.querySelector('video');
-    if (ctxBtn && vid) {
-      ctxBtn.addEventListener('click', () => {
-        if (vid.seekable && vid.seekable.length) {
-          vid.currentTime = vid.seekable.start(0);
-        } else {
-          vid.load();
-          vid.play().catch(() => {});
-        }
-      });
-    }
+    ctxBtn.addEventListener('click', () => {
+      if (vid.seekable && vid.seekable.length) {
+        vid.currentTime = vid.seekable.start(0);
+      } else {
+        vid.load();
+        vid.play().catch(() => {});
+      }
+    });
 
     applyStreamSkin(localStorage.getItem('cs_stream_skin') || 'default');
   });
