@@ -328,6 +328,51 @@ main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;over
   .mbar .btn{padding-inline:7px}
   #dash .line>.field{flex-basis:100%}
 }
+
+.stream-hud-badge {
+  font: 700 11px/1 var(--body); padding: 4px 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.18); color: #fff; backdrop-filter: blur(4px);
+}
+.stream-context-btn {
+  position: absolute; right: 18px; bottom: 56px;
+  padding: 7px 14px; border-radius: 4px; font: 700 12px/1 var(--body);
+  border: none; cursor: pointer; z-index: 16; display: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+.stream-xray {
+  position: absolute; top: 50px; left: 18px;
+  background: rgba(15, 23, 30, 0.86); backdrop-filter: blur(8px);
+  border-left: 3px solid #00a8e1; padding: 8px 12px; border-radius: 6px;
+  font-size: 12px; color: #fff; z-index: 15; display: none; pointer-events: none;
+}
+
+/* 1. NETFLIX */
+body[data-skin="netflix"] { --accent: #e50914; }
+body[data-skin="netflix"] .stream-hud-top { display: flex; }
+body[data-skin="netflix"] .stream-context-btn { display: block; background: rgba(255,255,255,0.92); color: #000; }
+
+/* 2. AMAZON PRIME VIDEO */
+body[data-skin="amazon"] { --accent: #00a8e1; }
+body[data-skin="amazon"] .stream-hud-top { display: flex; }
+body[data-skin="amazon"] .stream-xray { display: block; }
+
+/* 3. YOUTUBE */
+body[data-skin="youtube"] { --accent: #ff0000; }
+body[data-skin="youtube"] .stream-hud-top { display: flex; background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent); }
+
+/* 4. HULU */
+body[data-skin="hulu"] { --accent: #1ce783; }
+body[data-skin="hulu"] .stream-hud-top { display: flex; }
+body[data-skin="hulu"] .stream-hud-badge { color: #1ce783; border: 1px solid rgba(28,231,131,0.4); }
+
+/* 5. DSTV STREAM */
+body[data-skin="dstv"] { --accent: #0095da; }
+body[data-skin="dstv"] .stream-hud-top { display: flex; }
+body[data-skin="dstv"] .stream-context-btn { display: block; background: #0095da; color: #fff; }
+body[data-skin="dstv"] .live-dot {
+  display: inline-block; width: 7px; height: 7px; background: #ff2a2a;
+  border-radius: 50%; margin-right: 5px; vertical-align: middle;
+}
 </style>
 </head>
 <body data-view="watch" data-ui="advanced">
