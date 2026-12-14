@@ -96,6 +96,7 @@ dialog::backdrop{background:rgba(5,12,18,.7)}
   .info,.srcs,.epg{display:none}
   main.has .info{display:flex;padding:8px 14px}
   main.has .srcs{display:flex;padding:0 14px 6px}
+  main.has .epg{display:block}
   main.has .info h2{font-size:17px}
   main.has .meta,main.has #pills{display:none}
   aside{border-right:0;border-top:1px solid var(--line)}
@@ -284,6 +285,10 @@ main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;over
 .line,.info,.actions,.mbar,.queue,.dhero{min-width:0}
 .line{flex-wrap:wrap}
 .line>.field{min-width:0;max-width:100%}
+.browser-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.browser-controls{display:flex;flex:1;flex-direction:column;min-height:0}
+.browser-controls .head{flex:none}
+aside.channels-collapsed .browser-controls{display:none}
 
 @media (max-width:800px) and (orientation:portrait){
   html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto}
@@ -292,6 +297,8 @@ main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;over
   .logo2{flex:1 0 100%;margin-right:0}
   main{grid-column:1;grid-row:auto;order:-1;height:auto;max-height:none;overflow:visible;overscroll-behavior:auto}
   aside{grid-column:1;grid-row:auto;order:0;height:auto;max-height:none;overflow:visible;border-left:0;border-right:0}
+  aside.channels-collapsed .browser-bar{justify-content:center;padding:8px 4px}
+  aside.channels-collapsed .browser-bar span{display:none}
   .stage{width:100%;height:auto;max-height:min(46svh,70vw);aspect-ratio:16/9;flex:none}
   #list{flex:0 1 45svh;min-height:8rem;max-height:45svh;overflow:auto;overscroll-behavior:contain}
   #dash{grid-column:1;grid-row:auto;order:0;overflow:visible;padding-inline:clamp(12px,4vw,24px)}
@@ -315,6 +322,15 @@ main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;over
   aside{grid-column:2;grid-row:2;order:0;min-height:0;overflow:hidden;border-top:0;border-left:1px solid var(--line)}
   #list{flex:1;min-height:0;max-height:none;overflow:auto}
   .stage{flex:1 1 auto;min-height:0;max-height:none;height:auto;aspect-ratio:auto}
+  body.channels-collapsed{grid-template-columns:minmax(0,1fr) 76px}
+  aside.channels-collapsed .browser-bar{flex-direction:column;justify-content:center;padding:8px 4px}
+  aside.channels-collapsed .browser-bar span{display:none}
+}
+
+@media (min-width:801px){
+  body.channels-collapsed{grid-template-columns:82px minmax(0,1fr)}
+  aside.channels-collapsed .browser-bar{flex-direction:column;justify-content:center;padding:8px 4px}
+  aside.channels-collapsed .browser-bar span{display:none}
 }
 
 @media (max-width:380px){
@@ -555,23 +571,29 @@ document.addEventListener('click', e => {
     <div class="feedgrid" id="fGrid"></div></section>
 </div>
 <aside>
-  <div class="head">
-    <h1>Channel <span>Surf</span></h1>
-    <input id="q" class="field" type="search" placeholder="Search channels  ( / )" autocomplete="off" aria-label="Search channels">
-    <div class="row">
-      <select id="country" class="field" aria-label="Country"><option value="">All countries</option></select>
-      <select id="cat" class="field" aria-label="Category"><option value="">All categories</option></select>
-    </div>
-    <div class="tabs">
-      <button id="tAll" aria-pressed="true">All</button>
-      <button id="tFav" aria-pressed="false">Favourites</button>
-      <button id="bAdult" class="btn" aria-pressed="false" title="Show adult channels">18+ off</button>
-      <button id="bSet" class="btn" title="Playlists, guide and finder" aria-label="Sources and settings">⚙</button>
-    </div>
+  <div class="browser-bar">
+    <span>Channels</span>
+    <button class="btn" id="bChannels" aria-expanded="true" aria-controls="browserControls">Hide</button>
   </div>
-  <div class="catbar" id="catbar" aria-label="Categories"></div>
-  <div class="count" id="count">Loading channel list…</div>
-  <ul id="list"></ul>
+  <div class="browser-controls" id="browserControls">
+    <div class="head">
+      <h1>Channel <span>Surf</span></h1>
+      <input id="q" class="field" type="search" placeholder="Search channels  ( / )" autocomplete="off" aria-label="Search channels">
+      <div class="row">
+        <select id="country" class="field" aria-label="Country"><option value="">All countries</option></select>
+        <select id="cat" class="field" aria-label="Category"><option value="">All categories</option></select>
+      </div>
+      <div class="tabs">
+        <button id="tAll" aria-pressed="true">All</button>
+        <button id="tFav" aria-pressed="false">Favourites</button>
+        <button id="bAdult" class="btn" aria-pressed="false" title="Show adult channels">18+ off</button>
+        <button id="bSet" class="btn" title="Playlists, guide and finder" aria-label="Sources and settings">⚙</button>
+      </div>
+    </div>
+    <div class="catbar" id="catbar" aria-label="Categories"></div>
+    <div class="count" id="count">Loading channel list…</div>
+    <ul id="list"></ul>
+  </div>
 </aside>
 
 <main id="main">
@@ -1565,6 +1587,13 @@ function step(d) {
   let i = list.findIndex(c => current && c.id === current.id); i = (i + d + list.length) % list.length; play(list[i]);
 }
 $('mPrev').onclick = () => step(-1); $('mNext').onclick = () => step(1);
+$('bChannels').onclick = e => {
+  const collapsed = document.body.classList.toggle('channels-collapsed');
+  e.currentTarget.closest('aside').classList.toggle('channels-collapsed', collapsed);
+  e.currentTarget.textContent = collapsed ? 'Show' : 'Hide';
+  e.currentTarget.setAttribute('aria-label', collapsed ? 'Show channel list' : 'Hide channel list');
+  e.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+};
 $('mPlay').onclick = () => v.paused ? v.play().catch(() => {}) : v.pause();
 $('mBack').onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
 $('mFwd').onclick = () => { try { v.currentTime += 10; } catch (e) {} };
