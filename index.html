@@ -309,22 +309,41 @@ body[data-skin=soft]{--r:24px;background-image:none}
   window.addEventListener('orientationchange', classify);
 })();
 </script>
-<nav>
+<nav id="topnav">
   <span class="logo2"><img src="logo.svg" alt="" class="nlogo">CHANNEL SURF</span>
-  <button class="btn" id="nHome">Home</button>
-  <button class="btn" id="nPlayer">Player</button>
-  <button class="btn" id="nOpen">Play a link</button>
+
+  <div class="has-menu">
+    <button class="btn" id="nHome">Home</button>
+    <button class="caret" aria-expanded="false" aria-label="Home options">▾</button>
+    <div class="menu-panel" role="menu">
+      <button class="btn" id="nShare" role="menuitem">Share app</button>
+      <button class="btn" id="nInstall" role="menuitem" hidden>Install app</button>
+      <button class="btn" id="nUi" role="menuitem">Simple view</button>
+    </div>
+  </div>
+
+  <div class="has-menu">
+    <button class="btn" id="nPlayer">Player</button>
+    <button class="caret" aria-expanded="false" aria-label="Player options">▾</button>
+    <div class="menu-panel" role="menu">
+      <button class="btn" id="nOpen" role="menuitem">Play a link</button>
+      <button class="btn" id="nSafe" role="menuitem" aria-pressed="false">Safe mode</button>
+      <button class="btn" id="nPrefs" role="menuitem">For you</button>
+    </div>
+  </div>
+
   <button class="btn" id="nGuide">Media guide</button>
-  <button class="btn" id="nSafe" aria-pressed="false">Safe mode</button>
-  <button class="btn" id="nPrefs">For you</button>
-  <button class="btn" id="nShare">Share app</button>
-  <button class="btn" id="nInstall" hidden>Install app</button>
-  <button class="btn" id="nUi">Simple view</button>
-  <button class="btn" data-pg="how">How to</button>
-  <button class="btn" data-pg="qa">Q&amp;A</button>
   <button class="btn" id="nParty">Watch party</button>
-  <button class="btn" id="nTheme">Themes</button>
-  <button class="btn primary" id="nDon">☕ Donate</button>
+
+  <div class="has-menu">
+    <button class="btn primary" id="nDon">☕ Donate</button>
+    <button class="caret" aria-expanded="false" aria-label="Donate options">▾</button>
+    <div class="menu-panel" role="menu">
+      <button class="btn" data-pg="how" role="menuitem">How to</button>
+      <button class="btn" data-pg="qa" role="menuitem">Q&amp;A</button>
+      <button class="btn" id="nTheme" role="menuitem">Themes</button>
+    </div>
+  </div>
 </nav>
 <div id="dash">
   <section><h2>Search</h2>
