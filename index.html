@@ -257,6 +257,16 @@ body[data-skin=soft]{--r:24px;background-image:none}
   dialog{max-height:calc(100dvh - 24px)}
   .dbody{max-height:calc(100dvh - 24px)}
 }
+/* --- dropdown menu --- */
+nav{overflow:visible;flex-wrap:nowrap}
+.has-menu{position:relative;display:flex;align-items:stretch}
+.caret{background:none;border:0;color:var(--dim);cursor:pointer;padding:0 6px;font-size:12px}
+.caret:hover{color:var(--ink)}
+.menu-panel{position:absolute;top:calc(100% + 6px);left:0;min-width:190px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;visibility:hidden;transform:translateY(-5px);transition:opacity .15s,transform .15s;z-index:60}
+.menu-panel .btn{text-align:left;white-space:nowrap;border-color:transparent}
+.menu-panel .btn:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+.has-menu:hover .menu-panel,.has-menu:focus-within .menu-panel,.has-menu.open .menu-panel{opacity:1;visibility:visible;transform:translateY(0)}
+.has-menu:hover .caret,.has-menu:focus-within .caret,.has-menu.open .caret{color:var(--ink)}
 </style>
 </head>
 <body data-view="watch" data-ui="advanced">
