@@ -21,8 +21,8 @@
   --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--body);display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:100%;overflow:hidden}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{min-height:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--body);display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:100%;overflow:hidden}
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 button,select,input,textarea{font:inherit;color:inherit}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
@@ -136,6 +136,13 @@ details{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;ma
 @media (max-width:800px){
   body{grid-template-rows:56px auto minmax(0,1fr)}
   nav{order:-2}.logo2{font-size:18px}
+}
+@media (max-width:800px){
+  body{grid-template-rows:56px minmax(0,42dvh) minmax(0,1fr);min-height:0}
+  main,aside{min-height:0}
+  main{overflow:auto;overscroll-behavior:contain}
+  aside{overflow:hidden}
+  #list{min-height:0;overscroll-behavior:contain}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -252,8 +259,7 @@ body[data-skin=soft]{--r:24px;background-image:none}
   .btn:hover,.ch:hover,.th:hover,.card:hover,.fc:hover,.chip:hover{transform:none}
 }
 @supports (height:100dvh){
-  html{height:100dvh}
-  body{height:100%}
+  html,body{height:100dvh}
   dialog{max-height:calc(100dvh - 24px)}
   .dbody{max-height:calc(100dvh - 24px)}
 }
