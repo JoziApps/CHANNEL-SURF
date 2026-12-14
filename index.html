@@ -329,6 +329,13 @@ main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;over
   #dash .line>.field{flex-basis:100%}
 }
 
+.stream-hud-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px; color: #fff; z-index: 15; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);
+}
+.stream-hud-title { font: 700 16px/1.2 var(--body); text-shadow: 0 1px 4px #000; }
 .stream-hud-badge {
   font: 700 11px/1 var(--body); padding: 4px 8px; border-radius: 4px;
   background: rgba(255,255,255,0.18); color: #fff; backdrop-filter: blur(4px);
@@ -1722,6 +1729,105 @@ $('nShare').onclick = async () => {
 setUi(ui); setView('watch'); renderDash(); renderFeeds(); setTimeout(hideSplash, 4500);
 syncAdult();
 load();
+</script>
+<script>
+(function () {
+  const skins = [
+    { id: 'default', label: 'Default', badge: '', btn: '' },
+    { id: 'netflix', label: 'Netflix', badge: 'DOLBY VISION', btn: 'Skip Intro' },
+    { id: 'amazon',  label: 'Prime Video', badge: 'X-RAY • UHD', btn: '' },
+    { id: 'youtube', label: 'YouTube', badge: '1080p60', btn: '' },
+    { id: 'hulu',    label: 'Hulu', badge: 'hulu LIVE', btn: '' },
+    { id: 'dstv',    label: 'DStv Stream', badge: '<span class="live-dot"></span>LIVE TV', btn: 'Watch from Start' }
+  ];
+
+  function applyStreamSkin(skinId) {
+    const cfg = skins.find(s => s.id === skinId) || skins[0];
+    if (cfg.id === 'default') {
+      document.body.removeAttribute('data-skin');
+    } else {
+      document.body.setAttribute('data-skin', cfg.id);
+    }
+
+    const badge = document.getElementById('streamHudBadge');
+    const ctxBtn = document.getElementById('streamContextBtn');
+    if (badge) badge.innerHTML = cfg.badge;
+    if (ctxBtn) {
+      ctxBtn.textContent = cfg.btn;
+      ctxBtn.style.display = cfg.btn ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.stream-skin-btn').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.skinId === cfg.id));
+    });
+    localStorage.setItem('cs_stream_skin', cfg.id);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const stage = document.querySelector('.stage');
+    if (stage && !document.getElementById('streamHudTop')) {
+      stage.insertAdjacentHTML('beforeend', `
+        <div class="stream-hud-top" id="streamHudTop">
+          <span class="stream-hud-title" id="streamHudTitle">Channel Surf</span>
+          <span class="stream-hud-badge" id="streamHudBadge">HD</span>
+        </div>
+        <div class="stream-xray" id="streamXray">
+          <strong style="color:#00a8e1;">X-RAY • ON AIR</strong><br>
+          <span id="streamXraySub" style="color:#cbd5e1;">Live IPTV Broadcast</span>
+        </div>
+        <button class="stream-context-btn" id="streamContextBtn" type="button">Watch from Start</button>
+      `);
+    }
+
+    // Add skin selector buttons inside your Themes dialog
+    const dialogs = document.querySelectorAll('dialog .dbody');
+    const themeDialog = Array.from(dialogs).find(d => d.textContent.includes('Themes'));
+    if (themeDialog && !document.getElementById('streamSkinRow')) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = '<h3>Streaming Player Interfaces</h3><p>Switch the video player HUD look.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;" id="streamSkinRow"></div>';
+      themeDialog.appendChild(wrap);
+      const row = wrap.querySelector('#streamSkinRow');
+      skins.forEach(s => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn stream-skin-btn';
+        btn.dataset.skinId = s.id;
+        btn.textContent = s.label;
+        btn.addEventListener('click', () => applyStreamSkin(s.id));
+        row.appendChild(btn);
+      });
+    }
+
+    // Sync active channel title and metadata
+    const infoTitle = document.querySelector('.info h2');
+    const infoMeta = document.querySelector('.info .meta');
+    const hudTitle = document.getElementById('streamHudTitle');
+    const xraySub = document.getElementById('streamXraySub');
+
+    if (infoTitle && hudTitle) {
+      new MutationObserver(() => {
+        hudTitle.textContent = infoTitle.textContent || 'Channel Surf';
+        if (xraySub && infoMeta) xraySub.textContent = infoMeta.textContent || 'Live IPTV Broadcast';
+      }).observe(infoTitle, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Action button (Watch from Start / Skip Intro)
+    const ctxBtn = document.getElementById('streamContextBtn');
+    const vid = document.querySelector('video');
+    if (ctxBtn && vid) {
+      ctxBtn.addEventListener('click', () => {
+        if (vid.seekable && vid.seekable.length) {
+          vid.currentTime = vid.seekable.start(0);
+        } else {
+          vid.load();
+          vid.play().catch(() => {});
+        }
+      });
+    }
+
+    applyStreamSkin(localStorage.getItem('cs_stream_skin') || 'default');
+  });
+})();
 </script>
 </body>
 </html>
