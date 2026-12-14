@@ -273,6 +273,61 @@ nav{overflow:visible;flex-wrap:nowrap}
 .menu-panel .btn:hover{background:rgba(255,255,255,.07);color:var(--ink)}
 .has-menu:hover .menu-panel,.has-menu:focus-within .menu-panel,.has-menu.open .menu-panel{opacity:1;visibility:visible;transform:translateY(0)}
 .has-menu:hover .caret,.has-menu:focus-within .caret,.has-menu.open .caret{color:var(--ink)}
+
+/* Keep the app usable when the viewport is narrow, short or changing orientation. */
+img,video,iframe{max-width:100%}
+body{grid-template-columns:minmax(0,clamp(280px,30vw,400px)) minmax(0,1fr);grid-template-rows:56px minmax(0,1fr)}
+nav{min-width:0;grid-column:1/-1;grid-row:1}
+aside{grid-column:1;grid-row:2;min-width:0}
+main{grid-column:2;grid-row:2;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#dash{min-width:0;max-width:100%;overflow-x:hidden}
+.line,.info,.actions,.mbar,.queue,.dhero{min-width:0}
+.line{flex-wrap:wrap}
+.line>.field{min-width:0;max-width:100%}
+
+@media (max-width:800px) and (orientation:portrait){
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto}
+  body{min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto;overflow:visible}
+  nav{position:sticky;top:0;z-index:20;grid-column:1;grid-row:auto;flex-wrap:wrap;overflow:visible;padding:8px max(10px,env(safe-area-inset-left,0px))}
+  .logo2{flex:1 0 100%;margin-right:0}
+  main{grid-column:1;grid-row:auto;order:-1;height:auto;max-height:none;overflow:visible;overscroll-behavior:auto}
+  aside{grid-column:1;grid-row:auto;order:0;height:auto;max-height:none;overflow:visible;border-left:0;border-right:0}
+  .stage{width:100%;height:auto;max-height:min(46svh,70vw);aspect-ratio:16/9;flex:none}
+  #list{flex:0 1 45svh;min-height:8rem;max-height:45svh;overflow:auto;overscroll-behavior:contain}
+  #dash{grid-column:1;grid-row:auto;order:0;overflow:visible;padding-inline:clamp(12px,4vw,24px)}
+  #dash .line{flex-wrap:wrap}
+  #dash .line>.field{flex:1 1 11rem;min-width:0}
+  .rowx{max-width:100%}
+  .feedgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+  .info{padding-inline:14px}
+  .srcs,.epg{max-width:100%;padding-inline:14px}
+  .actions{margin-left:0}
+  dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+  .dbody{max-height:calc(100dvh - 24px);overflow:auto}
+}
+
+@media (max-width:800px) and (orientation:landscape) and (max-height:600px){
+  html,body{height:100dvh;min-height:0;overflow:hidden}
+  body{grid-template-columns:minmax(0,1fr) minmax(220px,34vw);grid-template-rows:56px minmax(0,1fr);overflow:hidden}
+  nav{grid-column:1/-1;grid-row:1;flex-wrap:nowrap;overflow-x:auto;overflow-y:visible}
+  .logo2{flex:0 0 auto;margin-right:auto}
+  main{grid-column:1;grid-row:2;order:0;min-height:0;overflow-x:hidden;overflow-y:auto}
+  aside{grid-column:2;grid-row:2;order:0;min-height:0;overflow:hidden;border-top:0;border-left:1px solid var(--line)}
+  #list{flex:1;min-height:0;max-height:none;overflow:auto}
+  .stage{flex:1 1 auto;min-height:0;max-height:none;height:auto;aspect-ratio:auto}
+}
+
+@media (max-width:380px){
+  .head{padding-inline:10px}
+  .count{padding-inline:10px}
+  .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tabs{gap:4px}
+  .tabs button{padding-inline:6px}
+  .mbar,.queue{padding-inline:10px}
+  .mbar{gap:4px}
+  .mbar .btn{padding-inline:7px}
+  #dash .line>.field{flex-basis:100%}
+}
 </style>
 </head>
 <body data-view="watch" data-ui="advanced">
