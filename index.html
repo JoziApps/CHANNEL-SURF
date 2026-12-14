@@ -853,7 +853,11 @@ function parseM3U(text) {
         out.set(key, c);
       }
       const q = (meta.name.match(/\b(2160|1080|720|576|480|360|240)p\b/) || [])[0];
-      c.streams.push({ url: l, quality: q || '', title: meta.name });
+      const introEnd = Number(a['intro-end']);
+      c.streams.push({
+        url: l, quality: q || '', title: meta.name,
+        ...(Number.isFinite(introEnd) && introEnd > 0 ? { introEnd } : {})
+      });
       meta = null;
     }
   }
@@ -997,6 +1001,7 @@ function setStatus(t, cls) { const s = $('status'); s.textContent = t; s.classNa
 
 function loadStream() {
   const v = $('v'), s = current.streams[srcIdx], emb = $('emb');
+  v.dispatchEvent(new Event('streamchange'));
   emb.hidden = true; emb.removeAttribute('src');
   if (s.embed) { if (hls) { hls.destroy(); hls = null; } v.removeAttribute('src'); v.load(); emb.hidden = false; emb.src = s.url; setMsg(''); setStatus('Embedded player', 'ok'); return; }
   if (hls) { hls.destroy(); hls = null; }
@@ -1805,6 +1810,17 @@ load();
     return (h > 0 ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
+  function updateContextButton() {
+    const ctxBtn = document.getElementById('streamContextBtn');
+    if (!ctxBtn) return;
+    const cfg = skins.find(s => s.id === document.body.dataset.streamSkin) || skins[0];
+    const stream = current && current.streams[srcIdx];
+    const hasIntroEnd = stream && Number.isFinite(stream.introEnd) && stream.introEnd > 0;
+    const label = cfg.id === 'netflix' && !hasIntroEnd ? '' : cfg.btn;
+    ctxBtn.textContent = label;
+    ctxBtn.style.display = label ? 'block' : 'none';
+  }
+
   function applyStreamSkin(skinId) {
     const cfg = skins.find(s => s.id === skinId) || skins[0];
     const vid = document.querySelector('video');
@@ -1821,10 +1837,7 @@ load();
     const markers = document.getElementById('scrubberMarkers');
     if (badge) badge.innerHTML = cfg.badge;
     if (markers) markers.innerHTML = cfg.markers;
-    if (ctxBtn) {
-      ctxBtn.textContent = cfg.btn;
-      ctxBtn.style.display = cfg.btn ? 'block' : 'none';
-    }
+    if (ctxBtn) updateContextButton();
 
     document.querySelectorAll('.stream-skin-btn').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.skinId === cfg.id));
@@ -2017,7 +2030,16 @@ load();
 
     // Action button for supported streams.
     const ctxBtn = document.getElementById('streamContextBtn');
+    vid.addEventListener('streamchange', updateContextButton);
     ctxBtn.addEventListener('click', () => {
+      if (document.body.dataset.streamSkin === 'netflix') {
+        const stream = current && current.streams[srcIdx];
+        if (!stream || !Number.isFinite(stream.introEnd) || stream.introEnd <= 0) return;
+        vid.currentTime = Number.isFinite(vid.duration)
+          ? Math.min(stream.introEnd, vid.duration)
+          : stream.introEnd;
+        return;
+      }
       if (vid.seekable && vid.seekable.length) {
         vid.currentTime = vid.seekable.start(0);
       } else {
