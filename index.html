@@ -355,6 +355,19 @@ nav{overflow:visible;flex-wrap:nowrap}
     </div>
   </div>
 </nav>
+<script>
+document.querySelectorAll('#topnav .caret').forEach(c => c.addEventListener('click', e => {
+  e.stopPropagation();
+  const m = c.closest('.has-menu'), was = m.classList.contains('open');
+  document.querySelectorAll('#topnav .has-menu.open').forEach(x => { x.classList.remove('open'); x.querySelector('.caret').setAttribute('aria-expanded', 'false'); });
+  m.classList.toggle('open', !was);
+  c.setAttribute('aria-expanded', String(!was));
+}));
+document.addEventListener('click', e => {
+  if (e.target.closest('#topnav .has-menu')) return;
+  document.querySelectorAll('#topnav .has-menu.open').forEach(x => { x.classList.remove('open'); x.querySelector('.caret').setAttribute('aria-expanded', 'false'); });
+});
+</script>
 <div id="dash">
   <section><h2>Search</h2>
     <div class="line"><input id="sQ" class="field" placeholder="Search channels, movies, music and videos" aria-label="Search everything">
